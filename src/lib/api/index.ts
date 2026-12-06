@@ -1,5 +1,13 @@
-export { apiRequest, type ApiMethod, type ApiRequest } from "./client";
-export { ApiError, isApiError, type ApiErrorKind } from "./errors";
+export { apiRequest, DEFAULT_TIMEOUT_MS, type ApiMethod, type ApiRequest } from "./client";
+export {
+  readHealth,
+  readReady,
+  readRoles,
+  type HealthReport,
+  type ReadyReport,
+  type RolesReport,
+} from "./diagnostics";
+export { ApiError, isApiError, shouldRetryApiError, type ApiErrorKind } from "./errors";
 export {
   FARM_HEADER,
   IDEMPOTENCY_HEADER,
@@ -9,9 +17,11 @@ export {
   type ApiHeaderInput,
 } from "./headers";
 export {
+  clearAccessToken,
   clearSession,
   readSession,
-  saveSession,
   subscribeSession,
+  updateSession,
   type Session,
 } from "./session";
+export { readApiActivity, reportApiActivity, subscribeApiActivity, type ApiActivity } from "./status";

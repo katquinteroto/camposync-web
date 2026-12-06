@@ -15,13 +15,20 @@ export class ApiError extends Error {
   readonly status: number;
   readonly kind: ApiErrorKind;
   readonly detail: string;
+  readonly timedOut: boolean;
 
-  constructor(status: number, detail: string, kind?: ApiErrorKind) {
+  constructor(
+    status: number,
+    detail: string,
+    kind?: ApiErrorKind,
+    timedOut = false,
+  ) {
     super(detail);
     this.name = "ApiError";
     this.status = status;
     this.detail = detail;
     this.kind = kind ?? kindForStatus(status);
+    this.timedOut = timedOut;
   }
 }
 
@@ -29,16 +36,19 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-export function networkError(): ApiError {
-  return new ApiError(0, "No hay conexión con el API", "network");
+export function networkError(detail = "No hay conexión con el API", timedOut = false): ApiError {
+  return new ApiError(0, detail, "network", timedOut);
+}
+
+export function shouldRetryApiError(error: unknown): boolean {
+  return isApiError(error) && error.kind === "network" && !error.timedOut;
 }
 
 export async function readErrorDetail(response: Response): Promise<string> {
   const fallback = fallbackDetail(response.status);
   try {
     const body: unknown = await response.json();
-    const detail = detailFromBody(body);
-    return detail ?? fallback;
+    return detailFromBody(body) ?? fallback;
   } catch {
     return fallback;
   }
@@ -59,8 +69,40 @@ function fallbackDetail(status: number): string {
 }
 
 function detailFromBody(body: unknown): string | null {
-  if (!body || typeof body !== "object" || !("detail" in body)) return null;
-  const detail = body.detail;
-  if (typeof detail === "string" && detail.trim()) return detail.trim();
+  if (!body || typeof body !== "object") return null;
+  const record = body as Record<string, unknown>;
+  if (typeof record.detail === "string" && record.detail.trim()) {
+    return record.detail.trim();
+  }
+  if (Array.isArray(record.detail)) {
+    const parts = record.detail
+      .map(formatValidationItem)
+      .filter((part): part is string => Boolean(part));
+    if (parts.length > 0) return parts.join(". ");
+  }
+  if (
+    typeof record.status === "string" &&
+    (typeof record.postgres === "string" || typeof record.redis === "string")
+  ) {
+    const postgres = typeof record.postgres === "string" ? record.postgres : "desconocido";
+    const redis = typeof record.redis === "string" ? record.redis : "desconocido";
+    return `Estado ${record.status}. Postgres ${postgres}. Redis ${redis}.`;
+  }
   return null;
+}
+
+function formatValidationItem(item: unknown): string | null {
+  if (!item || typeof item !== "object") return null;
+  const record = item as Record<string, unknown>;
+  if (typeof record.msg !== "string" || !record.msg.trim()) return null;
+  const loc = Array.isArray(record.loc)
+    ? record.loc.filter((part): part is string => typeof part === "string").join(".")
+    : "";
+  if (record.msg === "Field required" && loc.includes("X-Farm-ID")) {
+    return "Falta la finca activa (X-Farm-ID)";
+  }
+  if (record.msg === "Field required" && loc.includes("Authorization")) {
+    return "Falta el token";
+  }
+  return loc ? `${loc}: ${record.msg}` : record.msg;
 }

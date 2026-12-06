@@ -1,9 +1,11 @@
 export type Session = {
-  accessToken: string;
-  farmId: string;
+  accessToken: string | null;
+  farmId: string | null;
 };
 
 const STORAGE_KEY = "camposync.session";
+const TOKEN_MAX = 4096;
+const FARM_MAX = 128;
 
 const listeners = new Set<() => void>();
 let current: Session | null = null;
@@ -20,27 +22,32 @@ export function readSession(): Session | null {
   return current;
 }
 
-export function saveSession(session: Session): void {
-  const next = normalizeSession(session);
-  if (!next) {
-    throw new Error("La sesión necesita un token y una finca");
-  }
-  current = next;
-  loaded = true;
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    listenForStorage();
-  }
-  emit();
+export function updateSession(patch: Partial<Session>): Session | null {
+  const previous = readSession();
+  const accessToken = normalizePatch(
+    patch.accessToken,
+    previous?.accessToken ?? null,
+    TOKEN_MAX,
+    "El token es demasiado largo",
+  );
+  const farmId = normalizePatch(
+    patch.farmId,
+    previous?.farmId ?? null,
+    FARM_MAX,
+    "La finca no es válida",
+  );
+  const next = sessionFrom(accessToken, farmId);
+  persist(next);
+  return next;
+}
+
+export function clearAccessToken(): void {
+  const previous = readSession();
+  persist(sessionFrom(null, previous?.farmId ?? null));
 }
 
 export function clearSession(): void {
-  current = null;
-  loaded = true;
-  if (typeof window !== "undefined") {
-    window.localStorage.removeItem(STORAGE_KEY);
-  }
-  emit();
+  persist(null);
 }
 
 export function subscribeSession(listener: () => void): () => void {
@@ -49,6 +56,17 @@ export function subscribeSession(listener: () => void): () => void {
   return () => {
     listeners.delete(listener);
   };
+}
+
+function persist(next: Session | null): void {
+  current = next;
+  loaded = true;
+  if (typeof window !== "undefined") {
+    if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    else window.localStorage.removeItem(STORAGE_KEY);
+    listenForStorage();
+  }
+  emit();
 }
 
 function emit(): void {
@@ -77,21 +95,40 @@ function readStoredSession(): Session | null {
 function parseSession(raw: string | null): Session | null {
   if (!raw) return null;
   try {
-    return normalizeSession(JSON.parse(raw) as unknown);
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const record = value as Record<string, unknown>;
+    return sessionFrom(
+      optionalField(record.accessToken, TOKEN_MAX),
+      optionalField(record.farmId, FARM_MAX),
+    );
   } catch {
     return null;
   }
 }
 
-function normalizeSession(value: unknown): Session | null {
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  if (typeof record.accessToken !== "string" || typeof record.farmId !== "string") {
-    return null;
-  }
-  const accessToken = record.accessToken.trim();
-  const farmId = record.farmId.trim();
-  if (!accessToken || !farmId) return null;
-  if (accessToken.length > 4096 || farmId.length > 128) return null;
+function normalizePatch(
+  patch: string | null | undefined,
+  previous: string | null,
+  max: number,
+  invalidMessage: string,
+): string | null {
+  if (patch === undefined) return previous;
+  if (patch === null) return null;
+  const value = patch.trim();
+  if (!value) return null;
+  if (value.length > max) throw new Error(invalidMessage);
+  return value;
+}
+
+function optionalField(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > max) return null;
+  return trimmed;
+}
+
+function sessionFrom(accessToken: string | null, farmId: string | null): Session | null {
+  if (!accessToken && !farmId) return null;
   return { accessToken, farmId };
 }

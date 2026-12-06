@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 
 const MODULES = [
   { href: "/", label: "Inicio" },
-  { href: "/sync", label: "Sincronización" },
-  { href: "/governance", label: "Gobierno" },
+  { href: "/governance", label: "Gobernanza" },
   { href: "/inventory", label: "Inventario" },
-  { href: "/operations", label: "Operación" },
+  { href: "/operations", label: "Operaciones" },
   { href: "/finance", label: "Finanzas" },
+  { href: "/sync", label: "Sincronización" },
   { href: "/intelligence", label: "Inteligencia" },
 ] as const;
 
@@ -18,9 +18,7 @@ export function Navigation() {
 
   return (
     <nav aria-label="Módulos" className="rounded-lg border border-stone-300 bg-white">
-      <p className="border-b border-stone-200 px-3 py-3 text-sm font-semibold">
-        CampoSync
-      </p>
+      <p className="border-b border-stone-200 px-3 py-3 text-sm font-semibold">CampoSync</p>
       <ul>
         {MODULES.map((module) => {
           const active =

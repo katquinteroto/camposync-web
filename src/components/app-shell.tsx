@@ -1,8 +1,9 @@
 "use client";
 
 import { useSyncExternalStore, type ReactNode } from "react";
-import { readSession, subscribeSession, type Session } from "@/lib/api/session";
+import { readApiActivity, subscribeApiActivity, type ApiActivity } from "@/lib/api/status";
 import { Navigation } from "./navigation";
+import { SessionControls } from "./session-controls";
 
 function subscribeOnline(onStoreChange: () => void) {
   window.addEventListener("online", onStoreChange);
@@ -21,13 +22,15 @@ function readOnlineOnServer(): boolean | null {
   return null;
 }
 
-function readSessionOnServer(): Session | null {
-  return null;
+const idleActivity: ApiActivity = { state: "idle" };
+
+function readActivityOnServer(): ApiActivity {
+  return idleActivity;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const online = useSyncExternalStore(subscribeOnline, readOnline, readOnlineOnServer);
-  const session = useSyncExternalStore(subscribeSession, readSession, readSessionOnServer);
+  const activity = useSyncExternalStore(subscribeApiActivity, readApiActivity, readActivityOnServer);
 
   return (
     <div className="min-h-dvh bg-stone-50 text-stone-900">
@@ -35,7 +38,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Navigation />
         <div className="min-w-0">
           <ConnectionNotice online={online} />
-          <SessionNotice session={session} />
+          <ApiNotice activity={activity} />
+          <div className="mt-3">
+            <SessionControls />
+          </div>
           <main className="mt-4">{children}</main>
         </div>
       </div>
@@ -48,25 +54,36 @@ function ConnectionNotice({ online }: { online: boolean | null }) {
     online === null
       ? "Comprobando la conexión."
       : online
-        ? "Con conexión. Cada módulo pide datos solo cuando lo abres."
+        ? "Con conexión. Los módulos se piden al abrirlos."
         : "Sin conexión. El menú sigue disponible. Los datos esperan a la red.";
 
   return (
-    <p
-      role="status"
-      className="rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm"
-    >
+    <p role="status" className="rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm">
       {message}
     </p>
   );
 }
 
-function SessionNotice({ session }: { session: Session | null }) {
+function ApiNotice({ activity }: { activity: ApiActivity }) {
+  const message = describeActivity(activity);
   return (
-    <p className="mt-3 rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm">
-      {session
-        ? `Sesión activa. Finca ${session.farmId}.`
-        : "Sin sesión. Entra cuando haya conexión para trabajar en la finca."}
-    </p>
+    <p className="mt-3 rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm">{message}</p>
   );
+}
+
+function describeActivity(activity: ApiActivity): string {
+  if (activity.state === "idle") return "API: sin consultas en esta pantalla.";
+  if (activity.state === "pending") return "API: consultando…";
+  if (activity.state === "ok") return `API: respondió ${activity.status}.`;
+  const label =
+    activity.kind === "unauthorized"
+      ? "401"
+      : activity.kind === "forbidden"
+        ? "403"
+        : activity.kind === "conflict"
+          ? "409"
+          : activity.status > 0
+            ? String(activity.status)
+            : "red";
+  return `API ${label}: ${activity.detail}`;
 }
