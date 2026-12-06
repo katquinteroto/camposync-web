@@ -1,6 +1,6 @@
 import { publicEnv } from "@/lib/env";
 import { ApiError, networkError, readErrorDetail } from "./errors";
-import { buildApiHeaders, createIdempotencyKey } from "./headers";
+import { buildApiHeaders } from "./headers";
 import { clearAccessToken, readSession } from "./session";
 import { reportApiActivity } from "./status";
 
@@ -14,8 +14,11 @@ export type ApiRequest = {
   body?: unknown;
   accessToken?: string;
   farmId?: string;
+  includeAuth?: boolean;
+  includeFarmId?: boolean;
   idempotencyKey?: string;
   requireIdempotency?: boolean;
+  acceptStatuses?: number[];
   timeoutMs?: number;
   signal?: AbortSignal;
   target?: "v1" | "root";
@@ -25,11 +28,22 @@ const WRITE_METHODS = new Set<ApiMethod>(["POST", "PUT", "PATCH", "DELETE"]);
 
 export async function apiRequest<T>(request: ApiRequest): Promise<T> {
   const method = request.method ?? "GET";
-  const session = readSession();
+  const target = request.target ?? "v1";
+  const publicHealth = isPublicHealthRoute(request.path, target);
+  const includeAuth = request.includeAuth ?? !publicHealth;
+  const includeFarmId = request.includeFarmId ?? !publicHealth;
+  const session = includeAuth || includeFarmId ? readSession() : null;
   const idempotencyKey = resolveIdempotencyKey(method, request);
+  const accessToken = includeAuth
+    ? (request.accessToken ?? session?.accessToken ?? undefined)
+    : undefined;
+  const farmId = includeFarmId ? (request.farmId ?? session?.farmId ?? undefined) : undefined;
+  if (includeFarmId && !farmId?.trim()) {
+    throw fail(new ApiError(0, "Falta la finca activa (X-Farm-ID)", "http"));
+  }
   const headers = buildApiHeaders({
-    accessToken: request.accessToken ?? session?.accessToken ?? undefined,
-    farmId: request.farmId ?? session?.farmId ?? undefined,
+    accessToken,
+    farmId,
     idempotencyKey,
     hasBody: request.body !== undefined,
   });
@@ -37,7 +51,7 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
 
   reportApiActivity({ state: "pending" });
   try {
-    const response = await fetch(resolveApiUrl(request.path, request.target ?? "v1"), {
+    const response = await fetch(resolveApiUrl(request.path, target), {
       method,
       headers,
       body: request.body === undefined ? undefined : JSON.stringify(request.body),
@@ -45,7 +59,7 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
       cache: "no-store",
       credentials: "omit",
     });
-    return await readResponse<T>(response);
+    return await readResponse<T>(response, includeAuth, request.acceptStatuses);
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (timeout.timedOut()) {
@@ -61,21 +75,30 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
   }
 }
 
-async function readResponse<T>(response: Response): Promise<T> {
+async function readResponse<T>(
+  response: Response,
+  includeAuth: boolean,
+  acceptStatuses: number[] | undefined,
+): Promise<T> {
+  const accepted = acceptStatuses?.includes(response.status) ?? false;
   if (response.status === 401) {
-    clearAccessToken();
+    if (includeAuth) clearAccessToken();
     throw fail(new ApiError(401, await readErrorDetail(response)));
   }
   if (response.status === 403 || response.status === 409) {
     throw fail(new ApiError(response.status, await readErrorDetail(response)));
   }
-  if (!response.ok) {
+  if (!response.ok && !accepted) {
     throw fail(new ApiError(response.status, await readErrorDetail(response)));
   }
 
   reportApiActivity({ state: "ok", status: response.status });
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw fail(new ApiError(response.status, "La respuesta del API no es JSON", "http"));
+  }
 }
 
 function fail(error: ApiError): ApiError {
@@ -89,9 +112,20 @@ function fail(error: ApiError): ApiError {
 }
 
 function resolveIdempotencyKey(method: ApiMethod, request: ApiRequest): string | undefined {
+  if (!WRITE_METHODS.has(method)) return undefined;
   if (request.idempotencyKey !== undefined) return request.idempotencyKey;
-  if (request.requireIdempotency && WRITE_METHODS.has(method)) return createIdempotencyKey();
+  if (request.requireIdempotency) {
+    throw new Error(
+      "Pasa la misma X-Idempotency-Key en cada reintento de esta escritura",
+    );
+  }
   return undefined;
+}
+
+function isPublicHealthRoute(path: string, target: "v1" | "root"): boolean {
+  if (target !== "root") return false;
+  const normalized = path.replace(/^\/+/, "");
+  return normalized === "health" || normalized === "ready";
 }
 
 function resolveApiUrl(path: string, target: "v1" | "root"): string {

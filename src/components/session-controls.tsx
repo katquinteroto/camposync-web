@@ -40,7 +40,7 @@ export function SessionControls() {
   return (
     <section className="rounded-lg border border-stone-300 bg-white p-3">
       <h2 className="text-sm font-semibold">Sesión y finca</h2>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 text-sm" role="status" aria-live="polite">
         {session?.farmId ? `Finca activa: ${session.farmId}` : "Sin finca activa."}{" "}
         {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
       </p>
@@ -88,7 +88,11 @@ export function SessionControls() {
           Guardar token
         </button>
       </form>
-      {formError ? <p className="mt-2 text-sm text-red-800">{formError}</p> : null}
+      {formError ? (
+        <p className="mt-2 text-sm text-red-800" role="alert">
+          {formError}
+        </p>
+      ) : null}
       <button
         type="button"
         onClick={() => {

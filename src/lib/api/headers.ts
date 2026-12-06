@@ -1,6 +1,10 @@
 export const FARM_HEADER = "X-Farm-ID";
 export const IDEMPOTENCY_HEADER = "X-Idempotency-Key";
 
+// Las llamadas de dominio bajo /api/v1 exigen X-Farm-ID.
+// /health y /ready son públicas: no llevan Authorization ni X-Farm-ID.
+// Una escritura idempotente usa una sola X-Idempotency-Key (1–128, [A-Za-z0-9._:-])
+// y esa misma clave en cada reintento de la operación.
 const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{1,128}$/;
 
 export type ApiHeaderInput = {

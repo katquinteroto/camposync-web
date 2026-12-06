@@ -1,4 +1,5 @@
 import { apiRequest } from "./client";
+import { ApiError } from "./errors";
 
 export type HealthReport = {
   status: "ok";
@@ -19,10 +20,12 @@ export async function readHealth(signal?: AbortSignal): Promise<HealthReport> {
   const body = await apiRequest<unknown>({
     path: "/health",
     target: "root",
+    includeAuth: false,
+    includeFarmId: false,
     signal,
   });
   if (!isHealthReport(body)) {
-    throw new Error("La respuesta de /health no coincide con el contrato");
+    throw new ApiError(0, "La respuesta de /health no coincide con el contrato", "http");
   }
   return body;
 }
@@ -31,10 +34,13 @@ export async function readReady(signal?: AbortSignal): Promise<ReadyReport> {
   const body = await apiRequest<unknown>({
     path: "/ready",
     target: "root",
+    includeAuth: false,
+    includeFarmId: false,
+    acceptStatuses: [503],
     signal,
   });
   if (!isReadyReport(body)) {
-    throw new Error("La respuesta de /ready no coincide con el contrato");
+    throw new ApiError(0, "La respuesta de /ready no coincide con el contrato", "http");
   }
   return body;
 }
@@ -42,6 +48,8 @@ export async function readReady(signal?: AbortSignal): Promise<ReadyReport> {
 export async function readRoles(signal?: AbortSignal): Promise<RolesReport> {
   const body = await apiRequest<unknown>({
     path: "/governance/roles",
+    includeAuth: true,
+    includeFarmId: true,
     signal,
   });
   if (!isRolesOverview(body)) {

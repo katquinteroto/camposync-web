@@ -40,7 +40,11 @@ export function BlockDiagnostics() {
           Base, sesión y finca activa. El menú no descarga los módulos hasta que los abres.
         </p>
       </header>
-      <dl className="grid gap-2 rounded-lg border border-stone-300 bg-white p-3 text-sm">
+      <dl
+        className="grid gap-2 rounded-lg border border-stone-300 bg-white p-3 text-sm"
+        role="status"
+        aria-live="polite"
+      >
         <div>
           <dt className="font-semibold">Entorno</dt>
           <dd>{publicEnv.appEnv}</dd>

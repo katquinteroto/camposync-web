@@ -67,7 +67,13 @@ function ConnectionNotice({ online }: { online: boolean | null }) {
 function ApiNotice({ activity }: { activity: ApiActivity }) {
   const message = describeActivity(activity);
   return (
-    <p className="mt-3 rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm">{message}</p>
+    <p
+      className="mt-3 rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm"
+      role="status"
+      aria-live="polite"
+    >
+      {message}
+    </p>
   );
 }
 
