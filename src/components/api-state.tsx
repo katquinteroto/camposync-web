@@ -1,0 +1,106 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { describeApiError } from "@/lib/api/errors";
+
+export const inputClass = "w-full rounded-md border border-stone-300 px-3 py-2 text-base";
+export const primaryButtonClass =
+  "w-fit rounded-md bg-stone-900 px-3 py-3 text-sm text-white disabled:opacity-60";
+export const secondaryButtonClass =
+  "w-fit rounded-md border border-stone-300 bg-white px-3 py-3 text-sm disabled:opacity-60";
+export const cardClass = "grid gap-2 rounded-lg border border-stone-300 bg-white p-3";
+
+type QueryView = {
+  isLoading: boolean;
+  isError: boolean;
+  error: unknown;
+  fetchStatus: "fetching" | "paused" | "idle";
+  data: unknown;
+};
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="grid gap-1 text-sm">
+      {label}
+      {children}
+    </label>
+  );
+}
+
+export function FormError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <p className="text-sm text-red-800" role="alert">
+      {message}
+    </p>
+  );
+}
+
+export function MutationNotice({
+  pending,
+  paused,
+  error,
+  success,
+}: {
+  pending: boolean;
+  paused: boolean;
+  error: unknown;
+  success: string | null;
+}) {
+  if (paused) {
+    return <p role="status">Sin conexión. El envío espera a la red.</p>;
+  }
+  if (pending) return <p role="status">Enviando…</p>;
+  if (error) {
+    return (
+      <p className="text-sm text-red-800" role="alert">
+        {describeApiError(error)}
+      </p>
+    );
+  }
+  if (success) return <p role="status">{success}</p>;
+  return null;
+}
+
+export function QueryState({
+  enabled,
+  query,
+  empty,
+  emptyMessage,
+  children,
+}: {
+  enabled: boolean;
+  query: QueryView;
+  empty: boolean;
+  emptyMessage: string;
+  children: ReactNode;
+}) {
+  if (!enabled && !query.isError) {
+    return <p role="status">Falta el token o la finca activa.</p>;
+  }
+  if (query.fetchStatus === "paused" && query.data === undefined) {
+    return <p role="status">Sin conexión. La consulta espera a la red.</p>;
+  }
+  if (query.isLoading) return <p role="status">Consultando…</p>;
+  if (query.isError && query.data === undefined) {
+    return (
+      <p className="text-sm text-red-800" role="alert">
+        {describeApiError(query.error)}
+      </p>
+    );
+  }
+  return (
+    <>
+      {query.isError ? (
+        <p className="text-sm text-red-800" role="alert">
+          {describeApiError(query.error)}
+        </p>
+      ) : null}
+      {empty ? <p role="status">{emptyMessage}</p> : children}
+    </>
+  );
+}
+
+export function formMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Revisa el formulario";
+}

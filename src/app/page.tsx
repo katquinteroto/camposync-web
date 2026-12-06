@@ -1,10 +1,10 @@
 import { Suspense } from "react";
-import { BlockDiagnostics } from "@/components/block-diagnostics";
+import { PanelSummary } from "@/components/panel-summary";
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<p>Preparando el diagnóstico.</p>}>
-      <BlockDiagnostics />
+    <Suspense fallback={<p>Preparando el panel.</p>}>
+      <PanelSummary />
     </Suspense>
   );
 }
