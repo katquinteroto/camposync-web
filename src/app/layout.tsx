@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { AppShell } from "@/components/app-shell";
 import { publicEnv } from "@/lib/env";
 import { Providers } from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CampoSync",
+  title: {
+    default: "CampoSync",
+    template: "%s · CampoSync",
+  },
   description: "CampoSync",
 };
 
@@ -12,7 +16,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" data-app-env={publicEnv.appEnv}>
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   );

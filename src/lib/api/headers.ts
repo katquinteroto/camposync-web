@@ -1,0 +1,41 @@
+export const FARM_HEADER = "X-Farm-ID";
+export const IDEMPOTENCY_HEADER = "X-Idempotency-Key";
+
+const IDEMPOTENCY_KEY = /^[A-Za-z0-9._:-]{1,128}$/;
+
+export type ApiHeaderInput = {
+  accessToken?: string;
+  farmId?: string;
+  idempotencyKey?: string;
+  hasBody: boolean;
+};
+
+export function assertIdempotencyKey(key: string): string {
+  const value = key.trim();
+  if (!IDEMPOTENCY_KEY.test(value)) {
+    throw new Error("La clave de idempotencia no es válida");
+  }
+  return value;
+}
+
+export function createIdempotencyKey(): string {
+  return crypto.randomUUID();
+}
+
+export function buildApiHeaders(input: ApiHeaderInput): Headers {
+  const headers = new Headers();
+  headers.set("Accept", "application/json");
+  if (input.hasBody) headers.set("Content-Type", "application/json");
+
+  const accessToken = input.accessToken?.trim();
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+
+  const farmId = input.farmId?.trim();
+  if (farmId) headers.set(FARM_HEADER, farmId);
+
+  if (input.idempotencyKey !== undefined) {
+    headers.set(IDEMPOTENCY_HEADER, assertIdempotencyKey(input.idempotencyKey));
+  }
+
+  return headers;
+}
