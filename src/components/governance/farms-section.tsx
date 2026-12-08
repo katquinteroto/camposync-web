@@ -59,6 +59,7 @@ function FarmLookup({
 
   function consult(event: FormEvent) {
     event.preventDefault();
+    if (!ready) return;
     const next = (draft.trim() || farmId).trim();
     if (!isUuid(next)) {
       setFormError("El id de la finca debe ser un UUID");
@@ -87,7 +88,12 @@ function FarmLookup({
             className={inputClass}
           />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "governance-session"}
+          className={secondaryButtonClass}
+        >
           Consultar finca
         </button>
         <FormError message={formError} />
@@ -110,7 +116,9 @@ function FarmLookup({
 function FarmCard({ farm }: { farm: Awaited<ReturnType<typeof readFarm>> }) {
   const [longitude, latitude] = farm.location_gis.coordinates;
   return (
-    <dl className="grid gap-1 text-sm" role="status" aria-live="polite">
+    <>
+    <p role="status">{farm.name}.</p>
+    <dl className="grid gap-1 text-sm">
       <div>
         <dt className="font-semibold">Nombre</dt>
         <dd>{farm.name}</dd>
@@ -138,6 +146,7 @@ function FarmCard({ farm }: { farm: Awaited<ReturnType<typeof readFarm>> }) {
         <dd>{formatWhen(farm.created_at)}</dd>
       </div>
     </dl>
+    </>
   );
 }
 
@@ -270,7 +279,12 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           />
         </Field>
       )}
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "governance-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Crear finca"}
       </button>
       <FormError message={formError} />

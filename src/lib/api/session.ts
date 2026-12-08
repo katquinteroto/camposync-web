@@ -62,8 +62,12 @@ function persist(next: Session | null): void {
   current = next;
   loaded = true;
   if (typeof window !== "undefined") {
-    if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    else window.localStorage.removeItem(STORAGE_KEY);
+    try {
+      if (next) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      else window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Cuota, modo privado o almacenamiento bloqueado: la sesión en memoria sigue vigente.
+    }
     listenForStorage();
   }
   emit();

@@ -38,11 +38,11 @@ export function GovernancePanel() {
           solo cuando la abres.
         </p>
       </header>
-      <p role="status">
+      <p id="governance-session" role="status">
         {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
         {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
       </p>
-      <div role="tablist" aria-label="Secciones de gobernanza" className="flex flex-wrap gap-2">
+      <nav aria-label="Secciones de gobernanza" className="flex flex-wrap gap-2">
         {SECTIONS.map((item) => {
           const selected = item.id === section;
           return (
@@ -51,8 +51,7 @@ export function GovernancePanel() {
               href={`/governance?seccion=${item.id}`}
               prefetch={false}
               scroll={false}
-              role="tab"
-              aria-selected={selected}
+              aria-current={selected ? "page" : undefined}
               className={`rounded-md px-3 py-3 text-sm ${
                 selected ? "bg-stone-900 text-white" : "border border-stone-300 bg-white"
               }`}
@@ -61,8 +60,8 @@ export function GovernancePanel() {
             </Link>
           );
         })}
-      </div>
-      <div role="tabpanel">
+      </nav>
+      <div>
         {section === "fincas" ? <FarmsSection ready={ready} farmId={farmId} /> : null}
         {section === "roles" ? <RolesSection ready={ready} farmId={farmId} /> : null}
         {section === "contratos" ? <ContractsSection ready={ready} farmId={farmId} /> : null}

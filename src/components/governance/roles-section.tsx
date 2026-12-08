@@ -45,8 +45,8 @@ export function RolesSection({ ready, farmId }: { ready: boolean; farmId: string
           emptyMessage=""
         >
           {roles.data ? (
-            <div className="grid gap-3" role="status" aria-live="polite">
-              <p>
+            <div className="grid gap-3">
+              <p role="status">
                 Catálogo {roles.data.catalog.length}. Asignaciones {roles.data.assignments.length}.
               </p>
               <ul className="grid gap-2">
@@ -134,7 +134,12 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           ))}
         </select>
       </Field>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "governance-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Asignar rol"}
       </button>
       <FormError message={formError} />
@@ -164,6 +169,7 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
 
   function consult(event: FormEvent) {
     event.preventDefault();
+    if (!ready) return;
     try {
       const next = readUserId(draft);
       setFormError(null);
@@ -187,7 +193,12 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
             className={inputClass}
           />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "governance-session"}
+          className={secondaryButtonClass}
+        >
           Consultar permisos
         </button>
         <FormError message={formError} />
@@ -195,8 +206,8 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
       {userId ? (
         <QueryState enabled={ready} query={effective} empty={false} emptyMessage="">
           {effective.data ? (
-            <div className="grid gap-1 text-sm" role="status" aria-live="polite">
-              <p>
+            <div className="grid gap-1 text-sm">
+              <p role="status">
                 Roles:{" "}
                 {effective.data.role_codes.length === 0
                   ? "ninguno"

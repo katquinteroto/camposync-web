@@ -142,7 +142,8 @@ function RuleForm({ ready, farmId }: { ready: boolean; farmId: string }) {
       <h2 className="text-lg font-semibold">Guardar</h2>
       <p className="text-sm">
         PUT /intelligence/rules/{"{rule_code}"}. Los parámetros que dejes en blanco no se envían. El
-        retiro sanitario no admite parámetros. El botón queda bloqueado durante el envío.
+        retiro sanitario no admite parámetros. El contrato no declara la clave de idempotencia: el
+        botón queda bloqueado durante el envío y un reintento manual usa la misma clave.
       </p>
       <Field label="Regla">
         <select

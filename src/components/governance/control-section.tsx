@@ -109,7 +109,12 @@ function MatrixForm({ ready }: { ready: boolean }) {
           ))}
         </select>
       </Field>
-      <button type="submit" disabled={save.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || save.isPending}
+        aria-describedby={ready ? undefined : "governance-session"}
+        className={primaryButtonClass}
+      >
         {save.isPending ? "Enviando…" : "Guardar matriz"}
       </button>
       <FormError message={formError} />
@@ -149,6 +154,7 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   function filter(event: FormEvent) {
     event.preventDefault();
+    if (!ready) return;
     try {
       const next = readEntityId(draft);
       setFormError(null);
@@ -172,7 +178,12 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
             className={inputClass}
           />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "governance-session"}
+          className={secondaryButtonClass}
+        >
           Filtrar auditoría
         </button>
         <FormError message={formError} />
@@ -183,7 +194,10 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
         empty={audit.isSuccess && rows.length === 0}
         emptyMessage="No hay eventos de auditoría para este filtro."
       >
-        <ul className="grid gap-2" role="status" aria-live="polite">
+        <p role="status">
+          {`Mostrando ${rows.length} ${rows.length === 1 ? "evento" : "eventos"}.`}
+        </p>
+        <ul className="grid gap-2">
           {rows.map((entry) => (
             <li key={entry.id} className="text-sm">
               <p>
@@ -200,7 +214,7 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
         {audit.hasNextPage ? (
           <button
             type="button"
-            disabled={audit.isFetchingNextPage}
+            disabled={!ready || audit.isFetching}
             onClick={() => void audit.fetchNextPage()}
             className={secondaryButtonClass}
           >
@@ -256,7 +270,10 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
         empty={conflicts.isSuccess && rows.length === 0}
         emptyMessage="No hay conflictos pendientes."
       >
-        <ul className="grid gap-3" role="status" aria-live="polite">
+        <p role="status">
+          {`Mostrando ${rows.length} ${rows.length === 1 ? "conflicto" : "conflictos"}.`}
+        </p>
+        <ul className="grid gap-3">
           {rows.map((conflict) => (
             <li key={conflict.id} className="grid gap-2 border-t border-stone-200 pt-3 text-sm">
               <p>
@@ -272,7 +289,7 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  disabled={resolve.isPending}
+                  disabled={!ready || resolve.isPending}
                   onClick={() => resolveWith(conflict.id, "CLIENT")}
                   className={primaryButtonClass}
                 >
@@ -280,7 +297,7 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
                 </button>
                 <button
                   type="button"
-                  disabled={resolve.isPending}
+                  disabled={!ready || resolve.isPending}
                   onClick={() => resolveWith(conflict.id, "SERVER")}
                   className={secondaryButtonClass}
                 >
@@ -293,7 +310,7 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
         {conflicts.hasNextPage ? (
           <button
             type="button"
-            disabled={conflicts.isFetchingNextPage || resolve.isPending}
+            disabled={!ready || conflicts.isFetching || resolve.isPending}
             onClick={() => void conflicts.fetchNextPage()}
             className={secondaryButtonClass}
           >

@@ -42,7 +42,7 @@ export function InventoryPanel() {
         {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
         {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
       </p>
-      <div role="tablist" aria-label="Secciones de inventario" className="flex flex-wrap gap-2">
+      <nav aria-label="Secciones de inventario" className="flex flex-wrap gap-2">
         {SECTIONS.map((item) => {
           const selected = item.id === section;
           return (
@@ -51,8 +51,7 @@ export function InventoryPanel() {
               href={`/inventory?seccion=${item.id}`}
               prefetch={false}
               scroll={false}
-              role="tab"
-              aria-selected={selected}
+              aria-current={selected ? "page" : undefined}
               className={`rounded-md px-3 py-3 text-sm ${
                 selected ? "bg-stone-900 text-white" : "border border-stone-300 bg-white"
               }`}
@@ -61,8 +60,8 @@ export function InventoryPanel() {
             </Link>
           );
         })}
-      </div>
-      <div role="tabpanel">
+      </nav>
+      <div>
         {section === "catalogos" ? <CatalogSection ready={ready} /> : null}
         {section === "existencias" ? <StockSection ready={ready} farmId={farmId} /> : null}
         {section === "compras" ? <PurchasesSection ready={ready} farmId={farmId} /> : null}
