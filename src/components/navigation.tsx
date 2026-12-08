@@ -19,7 +19,8 @@ export function Navigation() {
 
   return (
     <nav aria-label={shellCopy.modules} className="rounded-lg border border-cs-text-primary/15 bg-cs-bg-surface">
-      <p className="border-b border-cs-primary bg-cs-primary px-3 py-3 text-sm font-semibold text-cs-text-primary">
+      <p className="flex items-center gap-2 border-b border-cs-primary bg-cs-primary px-3 py-2 text-sm font-semibold text-cs-text-primary">
+        <img src="/logo.png" alt="" width={40} height={40} className="size-10 rounded-md" />
         {shellCopy.brand}
       </p>
       <ul>
