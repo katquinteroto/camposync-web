@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { IntelligencePanel } from "@/components/intelligence/intelligence-panel";
 
 export const metadata: Metadata = {
   title: "Inteligencia",
@@ -6,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function IntelligencePage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Inteligencia</h1>
-      <p className="mt-2 text-base">Tareas, reglas y alertas.</p>
-    </section>
+    <Suspense fallback={<p>Preparando inteligencia.</p>}>
+      <IntelligencePanel />
+    </Suspense>
   );
 }

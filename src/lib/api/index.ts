@@ -83,6 +83,31 @@ export {
   type Warehouse,
 } from "./inventory";
 export {
+  ALERT_SEVERITIES,
+  CONFIDENCE_LABELS,
+  CONFIDENCE_MODES,
+  INTELLIGENCE_PAGE_SIZE,
+  RULE_CODES,
+  RULE_LABELS,
+  SEVERITY_LABELS,
+  TASK_STATUSES,
+  TASK_STATUS_LABELS,
+  createTask,
+  readAlerts,
+  readRules,
+  readTasks,
+  saveRule,
+  type Alert,
+  type AlertSeverity,
+  type ConfidenceMode,
+  type FieldTask,
+  type RuleCode,
+  type RuleConfig,
+  type RuleUpsertBody,
+  type TaskCreateBody,
+  type TaskStatus,
+} from "./intelligence";
+export {
   CATALOG_LABELS,
   EVENT_LABELS,
   OPERATIONS_PAGE_SIZE,
@@ -114,6 +139,21 @@ export {
   createIdempotencyKey,
   type ApiHeaderInput,
 } from "./headers";
+export {
+  PUSH_STATUS_LABELS,
+  SYNC_ACTION_LABELS,
+  SYNC_ACTIONS,
+  SYNC_PAGE_SIZE,
+  createUploadUrl,
+  pullSync,
+  pushSync,
+  type SyncPull,
+  type SyncPushBody,
+  type SyncPushResult,
+  type SyncRecord,
+  type UploadUrl,
+  type UploadUrlBody,
+} from "./sync";
 export {
   clearAccessToken,
   clearSession,
