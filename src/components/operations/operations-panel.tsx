@@ -44,7 +44,7 @@ export function OperationsPanel() {
         {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
         {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
       </p>
-      <div role="tablist" aria-label="Secciones de operaciones" className="flex flex-wrap gap-2">
+      <nav aria-label="Secciones de operaciones" className="flex flex-wrap gap-2">
         {SECTIONS.map((item) => {
           const selected = item.id === section;
           return (
@@ -53,8 +53,7 @@ export function OperationsPanel() {
               href={`/operations?seccion=${item.id}`}
               prefetch={false}
               scroll={false}
-              role="tab"
-              aria-selected={selected}
+              aria-current={selected ? "page" : undefined}
               className={`rounded-md px-3 py-3 text-sm ${
                 selected ? "bg-stone-900 text-white" : "border border-stone-300 bg-white"
               }`}
@@ -63,8 +62,8 @@ export function OperationsPanel() {
             </Link>
           );
         })}
-      </div>
-      <div role="tabpanel">
+      </nav>
+      <div>
         {section === "catalogos" ? <CatalogsSection ready={ready} farmId={farmId} /> : null}
         {section === "unidades" ? <UnitsSection ready={ready} farmId={farmId} /> : null}
         {section === "animales" ? <AnimalsSection ready={ready} farmId={farmId} /> : null}

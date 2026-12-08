@@ -17,6 +17,7 @@ import {
   createDisbursement,
   releaseDisbursement,
 } from "@/lib/api/finance";
+import { isApiError, describeApiError } from "@/lib/api/errors";
 import { readDisbursementCreate, readDisbursementId } from "@/lib/finance-form";
 import { formatDate, formatWhen } from "@/lib/format";
 
@@ -127,6 +128,7 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     (body: { disbursementId: string }, key: string) => releaseDisbursement(body.disbursementId, key),
   );
   const released = release.isSuccess ? release.data : null;
+  const doubt = release.isError ? releaseDoubt(release.error) : null;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -157,8 +159,8 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
       <h2 className="text-lg font-semibold">Liberar retenido</h2>
       <p className="text-sm">
         POST /finance/disbursements/{"{disbursement_id}"}/release. Solo aplica si sigue retenido. El
-        contrato no lee la clave de idempotencia en esta ruta; el botón queda bloqueado mientras el
-        envío está en curso.
+        botón queda bloqueado mientras el envío está en curso. Si la red falla después de enviarlo, o
+        el API responde 409, no des por hecho que no se liberó: no hay un listado para comprobarlo.
       </p>
       <Field label="Id del desembolso">
         <input value={disbursementId} onChange={(event) => setDisbursementId(event.target.value)} autoComplete="off" className={inputClass} />
@@ -175,13 +177,29 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
       <MutationNotice
         pending={release.isPending}
         paused={release.isPaused}
-        error={release.isError ? release.error : null}
+        error={doubt ? null : release.isError ? release.error : null}
         success={
           released
             ? `Desembolso liberado. ${DISBURSEMENT_STATUS_LABELS[released.status]}. Id ${released.id}.`
             : null
         }
       />
+      {doubt ? (
+        <p className="text-sm text-red-800" role="alert">
+          {describeApiError(release.error)} {doubt}
+        </p>
+      ) : null}
     </form>
   );
+}
+
+function releaseDoubt(error: unknown): string | null {
+  if (!isApiError(error)) return null;
+  if (error.status === 409) {
+    return "Puede que la liberación ya se haya aplicado. Revisa los movimientos de la cuenta.";
+  }
+  if (error.kind === "network") {
+    return "No se pudo confirmar si la liberación llegó al API. Si la repites y el desembolso ya no está retenido, la respuesta es 409. Revisa los movimientos de la cuenta.";
+  }
+  return null;
 }

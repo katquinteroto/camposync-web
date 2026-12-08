@@ -38,6 +38,9 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
     ? (request.accessToken ?? session?.accessToken ?? undefined)
     : undefined;
   const farmId = includeFarmId ? (request.farmId ?? session?.farmId ?? undefined) : undefined;
+  if (includeAuth && !accessToken?.trim()) {
+    throw fail(new ApiError(0, "Falta el token (Authorization)", "http"));
+  }
   if (includeFarmId && !farmId?.trim()) {
     throw fail(new ApiError(0, "Falta la finca activa (X-Farm-ID)", "http"));
   }
