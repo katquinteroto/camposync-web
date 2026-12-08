@@ -51,6 +51,51 @@ export function requireDate(value: string, label: string): string {
   return trimmed;
 }
 
+const PASSWORD_MIN = 4;
+const PASSWORD_MAX = 72;
+
+export function requireUsername(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 64) throw new Error(validation.username);
+  return trimmed;
+}
+
+export function requirePassword(value: string): string {
+  if (value.length < PASSWORD_MIN || value.length > PASSWORD_MAX) {
+    throw new Error(validation.passwordLength);
+  }
+  if (new TextEncoder().encode(value).length > PASSWORD_MAX) {
+    throw new Error(validation.passwordBytes);
+  }
+  return value;
+}
+
+export function requireEmail(value: string): string {
+  const normalized = value.trim().toLowerCase();
+  const parts = normalized.split("@");
+  const local = parts[0] ?? "";
+  const domain = parts[1] ?? "";
+  if (
+    normalized.length < 3 ||
+    normalized.length > 255 ||
+    normalized.includes(" ") ||
+    parts.length !== 2 ||
+    !local ||
+    !domain.includes(".")
+  ) {
+    throw new Error(validation.email);
+  }
+  return normalized;
+}
+
+export function requireFullName(value: string): string {
+  return requireText(value, validation.fullNameRequired, 200);
+}
+
+export function optionalPhone(value: string): string | undefined {
+  return optionalText(value, 32);
+}
+
 export function requireChoice<T extends string>(
   value: string,
   allowed: readonly T[],

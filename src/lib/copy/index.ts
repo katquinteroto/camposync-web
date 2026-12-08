@@ -1,4 +1,5 @@
 export { apiCopy } from "./api";
+export { authCopy } from "./auth";
 export { financeCopy } from "./finance";
 export { governanceCopy } from "./governance";
 export { intelligenceCopy } from "./intelligence";
