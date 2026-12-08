@@ -50,23 +50,23 @@ export function QueryProvider({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>;
 }
 
-// Al cerrar sesión o cambiar el token se descartan las lecturas en caché.
-// La finca sigue aislada en la clave de cada consulta; el token no entra en esa clave ni en la pantalla.
+// Al cerrar sesión, cambiar el token o cambiar la finca se descartan las lecturas en caché.
+// Cada consulta sigue aislada por farmId en su clave. El token no entra en esa clave ni en la pantalla.
 export function SessionQueryCache({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const token = useSession().session?.accessToken ?? null;
-  const seen = useRef<string | null>(null);
+  const session = useSession().session;
+  const token = session?.accessToken ?? null;
+  const farmId = session?.farmId ?? "";
+  const seen = useRef<{ token: string; farmId: string } | null>(null);
 
   useEffect(() => {
-    const mark = tokenMark(token);
-    if (seen.current === null) {
-      seen.current = mark;
-      return;
-    }
-    if (seen.current === mark) return;
-    seen.current = mark;
+    const next = { token: tokenMark(token), farmId };
+    const previous = seen.current;
+    seen.current = next;
+    if (!previous) return;
+    if (previous.token === next.token && previous.farmId === next.farmId) return;
     queryClient.removeQueries();
-  }, [token, queryClient]);
+  }, [token, farmId, queryClient]);
 
   return children;
 }

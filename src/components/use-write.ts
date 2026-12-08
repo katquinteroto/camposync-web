@@ -27,6 +27,9 @@ export function useWrite<TBody, TData>(
     onSuccess: () => {
       memoryRef.current = finishWrite();
     },
+    onSettled: () => {
+      flightRef.current = null;
+    },
   });
 
   const mutateAsync: typeof mutation.mutateAsync = (...args) => {
@@ -38,7 +41,6 @@ export function useWrite<TBody, TData>(
       return mutation.mutateAsync(body, {
         ...options,
         onSettled: (data, error, variables, onMutateResult, context) => {
-          flightRef.current = null;
           options?.onSettled?.(data, error, variables, onMutateResult, context);
         },
       });
