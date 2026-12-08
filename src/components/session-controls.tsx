@@ -39,7 +39,7 @@ export function SessionControls() {
   }
 
   return (
-    <section className="rounded-lg border border-stone-300 bg-white p-3">
+    <section className="rounded-lg border border-cs-text-primary/15 bg-cs-bg-surface p-3">
       <h2 className="text-sm font-semibold">{shellCopy.sessionTitle}</h2>
       <p className="mt-2 text-sm" role="status" aria-live="polite">
         {session?.farmId ? shellCopy.activeFarm(session.farmId) : shellCopy.noFarm}{" "}
@@ -59,10 +59,10 @@ export function SessionControls() {
             onChange={(event) => setFarmDraft(event.target.value)}
             placeholder={session?.farmId ?? shellCopy.farmPlaceholder}
             autoComplete="off"
-            className="rounded-md border border-stone-300 px-3 py-2 text-base"
+            className="rounded-md border border-cs-text-primary/20 bg-cs-bg-main px-3 py-2 text-base"
           />
         </label>
-        <button type="submit" className="rounded-md bg-stone-900 px-3 py-2 text-sm text-white">
+        <button type="submit" className="rounded-md bg-cs-primary px-3 py-2 text-sm text-cs-text-primary">
           {shellCopy.useFarm}
         </button>
       </form>
@@ -82,10 +82,10 @@ export function SessionControls() {
             autoComplete="off"
             spellCheck={false}
             placeholder={shellCopy.tokenPlaceholder}
-            className="rounded-md border border-stone-300 px-3 py-2 text-base"
+            className="rounded-md border border-cs-text-primary/20 bg-cs-bg-main px-3 py-2 text-base"
           />
         </label>
-        <button type="submit" className="rounded-md bg-stone-900 px-3 py-2 text-sm text-white">
+        <button type="submit" className="rounded-md bg-cs-primary px-3 py-2 text-sm text-cs-text-primary">
           {shellCopy.saveToken}
         </button>
       </form>

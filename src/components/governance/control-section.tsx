@@ -270,7 +270,7 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
         </p>
         <ul className="grid gap-3">
           {rows.map((conflict) => (
-            <li key={conflict.id} className="grid gap-2 border-t border-stone-200 pt-3 text-sm">
+            <li key={conflict.id} className="grid gap-2 border-t border-cs-text-primary/15 pt-3 text-sm">
               <p>
                 {conflict.entity_name}. {CONFLICT_STATUS_LABELS[conflict.status]}.{" "}
                 {formatWhen(conflict.created_at)}.

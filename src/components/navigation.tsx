@@ -18,8 +18,10 @@ export function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={shellCopy.modules} className="rounded-lg border border-stone-300 bg-white">
-      <p className="border-b border-stone-200 px-3 py-3 text-sm font-semibold">{shellCopy.brand}</p>
+    <nav aria-label={shellCopy.modules} className="rounded-lg border border-cs-text-primary/15 bg-cs-bg-surface">
+      <p className="border-b border-cs-primary bg-cs-primary px-3 py-3 text-sm font-semibold text-cs-text-primary">
+        {shellCopy.brand}
+      </p>
       <ul>
         {MODULES.map((module) => {
           const active =
@@ -33,7 +35,7 @@ export function Navigation() {
                 prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`block px-3 py-3 text-base ${
-                  active ? "bg-stone-900 text-white" : "text-stone-900"
+                  active ? "bg-cs-accent text-cs-text-primary" : "text-cs-text-primary"
                 }`}
               >
                 {module.label}
