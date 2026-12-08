@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { InventoryPanel } from "@/components/inventory/inventory-panel";
 
 export const metadata: Metadata = {
   title: "Inventario",
@@ -6,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function InventoryPage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Inventario</h1>
-      <p className="mt-2 text-base">Productos, bodegas y movimientos.</p>
-    </section>
+    <Suspense fallback={<p>Preparando inventario.</p>}>
+      <InventoryPanel />
+    </Suspense>
   );
 }

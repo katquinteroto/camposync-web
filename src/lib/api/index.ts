@@ -47,6 +47,25 @@ export {
   type RolesOverview,
 } from "./governance";
 export {
+  INVENTORY_PAGE_SIZE,
+  createCategory,
+  createInvoice,
+  createOutflow,
+  createPayment,
+  createProduct,
+  createWarehouse,
+  readKardex,
+  readStock,
+  type Category,
+  type Invoice,
+  type KardexEntry,
+  type Outflow,
+  type Payment,
+  type Product,
+  type StockPosition,
+  type Warehouse,
+} from "./inventory";
+export {
   FARM_HEADER,
   IDEMPOTENCY_HEADER,
   assertIdempotencyKey,
