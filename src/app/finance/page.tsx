@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { FinancePanel } from "@/components/finance/finance-panel";
 
 export const metadata: Metadata = {
   title: "Finanzas",
@@ -6,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function FinancePage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Finanzas</h1>
-      <p className="mt-2 text-base">Cuentas, transferencias y desembolsos.</p>
-    </section>
+    <Suspense fallback={<p>Preparando finanzas.</p>}>
+      <FinancePanel />
+    </Suspense>
   );
 }

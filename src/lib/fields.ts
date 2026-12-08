@@ -1,0 +1,56 @@
+import { isUuid } from "@/lib/api/inventory";
+
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function requireText(value: string, emptyMessage: string, max: number): string {
+  const trimmed = value.trim();
+  if (!trimmed) throw new Error(emptyMessage);
+  if (trimmed.length > max) throw new Error("El texto es demasiado largo");
+  return trimmed;
+}
+
+export function optionalText(value: string, max: number): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.length > max) throw new Error("El texto es demasiado largo");
+  return trimmed;
+}
+
+export function requireUuid(value: string, label: string): string {
+  const trimmed = value.trim();
+  if (!isUuid(trimmed)) throw new Error(`${label} debe ser un UUID`);
+  return trimmed.toLowerCase();
+}
+
+export function optionalUuid(value: string, label: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  return requireUuid(trimmed, label);
+}
+
+export function requireDate(value: string, label: string): string {
+  const trimmed = value.trim();
+  const match = DATE.exec(trimmed);
+  if (!match) throw new Error(`${label} debe ser una fecha`);
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    throw new Error(`${label} no es una fecha válida`);
+  }
+  return trimmed;
+}
+
+export function requireChoice<T extends string>(
+  value: string,
+  allowed: readonly T[],
+  message: string,
+): T {
+  if ((allowed as readonly string[]).includes(value)) return value as T;
+  throw new Error(message);
+}
