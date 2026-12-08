@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     template: `%s · ${shellCopy.brand}`,
   },
   description: shellCopy.brand,
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

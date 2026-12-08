@@ -96,7 +96,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
       <div className="grid gap-2">
         <p className="text-sm font-semibold">{inventoryCopy.items}</p>
         {items.map((item, index) => (
-          <div key={index} className="grid gap-2 border-t border-stone-200 pt-2">
+          <div key={index} className="grid gap-2 border-t border-cs-text-primary/15 pt-2">
             <Field label={inventoryCopy.idDelInsumo}>
               <input
                 value={item.productId}

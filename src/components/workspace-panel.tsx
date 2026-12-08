@@ -57,7 +57,9 @@ export function WorkspacePanel({
               scroll={false}
               aria-current={selected ? "page" : undefined}
               className={`rounded-md px-3 py-3 text-sm ${
-                selected ? "bg-stone-900 text-white" : "border border-stone-300 bg-white"
+                selected
+                  ? "bg-cs-accent text-cs-text-primary"
+                  : "border border-cs-text-primary/20 bg-cs-bg-surface text-cs-text-primary"
               }`}
             >
               {item.label}

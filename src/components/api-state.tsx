@@ -5,12 +5,13 @@ import { describeApiError } from "@/lib/api/errors";
 import { shellCopy } from "@/lib/copy/shell";
 import { validation } from "@/lib/copy/validation";
 
-export const inputClass = "w-full rounded-md border border-stone-300 px-3 py-2 text-base";
+export const inputClass =
+  "w-full rounded-md border border-cs-text-primary/20 bg-cs-bg-main px-3 py-2 text-base text-cs-text-primary";
 export const primaryButtonClass =
-  "w-fit rounded-md bg-stone-900 px-3 py-3 text-sm text-white disabled:opacity-60";
+  "w-fit rounded-md bg-cs-primary px-3 py-3 text-sm text-cs-text-primary disabled:opacity-60";
 export const secondaryButtonClass =
-  "w-fit rounded-md border border-stone-300 bg-white px-3 py-3 text-sm disabled:opacity-60";
-export const cardClass = "grid gap-2 rounded-lg border border-stone-300 bg-white p-3";
+  "w-fit rounded-md border border-cs-secondary bg-cs-bg-surface px-3 py-3 text-sm text-cs-text-primary disabled:opacity-60";
+export const cardClass = "grid gap-2 rounded-lg border border-cs-text-primary/15 bg-cs-bg-surface p-3";
 
 type QueryView = {
   isLoading: boolean;

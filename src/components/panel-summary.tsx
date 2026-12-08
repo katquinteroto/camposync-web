@@ -58,7 +58,7 @@ export function PanelSummary() {
             key={link.href}
             href={link.href}
             prefetch={false}
-            className="rounded-md border border-stone-300 bg-white px-3 py-3 text-sm"
+            className="rounded-md border border-cs-text-primary/20 bg-cs-bg-surface px-3 py-3 text-sm"
           >
             {link.label}
           </Link>
