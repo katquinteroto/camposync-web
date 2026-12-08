@@ -1,8 +1,9 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, type ReactNode } from "react";
 import { shouldRetryApiError } from "@/lib/api/errors";
+import { useSession } from "@/providers/session-provider";
 
 function retryRead(failureCount: number, error: unknown): boolean {
   return shouldRetryApiError(error) && failureCount < 2;
@@ -47,4 +48,35 @@ function getQueryClient(): QueryClient {
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={getQueryClient()}>{children}</QueryClientProvider>;
+}
+
+// Al cerrar sesión o cambiar el token se descartan las lecturas en caché.
+// La finca sigue aislada en la clave de cada consulta; el token no entra en esa clave ni en la pantalla.
+export function SessionQueryCache({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const token = useSession().session?.accessToken ?? null;
+  const seen = useRef<string | null>(null);
+
+  useEffect(() => {
+    const mark = tokenMark(token);
+    if (seen.current === null) {
+      seen.current = mark;
+      return;
+    }
+    if (seen.current === mark) return;
+    seen.current = mark;
+    queryClient.removeQueries();
+  }, [token, queryClient]);
+
+  return children;
+}
+
+function tokenMark(token: string | null): string {
+  if (!token) return "";
+  let hash = 2166136261;
+  for (let index = 0; index < token.length; index += 1) {
+    hash ^= token.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${token.length}:${hash >>> 0}`;
 }
