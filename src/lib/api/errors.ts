@@ -44,6 +44,19 @@ export function shouldRetryApiError(error: unknown): boolean {
   return isApiError(error) && error.kind === "network" && !error.timedOut;
 }
 
+export function describeApiError(error: unknown): string {
+  if (isApiError(error)) {
+    if (error.status === 401) return `401. ${error.detail}`;
+    if (error.status === 403) return `403. ${error.detail}`;
+    if (error.status === 409) return `409. ${error.detail}`;
+    if (error.timedOut) return error.detail;
+    if (error.kind === "network") return error.detail;
+    return error.status > 0 ? `${error.status}. ${error.detail}` : error.detail;
+  }
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return "No se pudo leer la respuesta del API.";
+}
+
 export async function readErrorDetail(response: Response): Promise<string> {
   const fallback = fallbackDetail(response.status);
   try {

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { GovernancePanel } from "@/components/governance/governance-panel";
 
 export const metadata: Metadata = {
   title: "Gobernanza",
@@ -6,9 +8,8 @@ export const metadata: Metadata = {
 
 export default function GovernancePage() {
   return (
-    <section>
-      <h1 className="text-2xl font-semibold">Gobernanza</h1>
-      <p className="mt-2 text-base">Fincas, roles y contratos de la finca activa.</p>
-    </section>
+    <Suspense fallback={<p>Preparando gobernanza.</p>}>
+      <GovernancePanel />
+    </Suspense>
   );
 }
