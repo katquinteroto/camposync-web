@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { QueryState, secondaryButtonClass } from "@/components/api-state";
+import { shellCopy } from "@/lib/copy/shell";
 
 type PageQuery = {
   isLoading: boolean;
@@ -34,7 +35,6 @@ export function PagedResult({
   emptyMessage: string;
   children: ReactNode;
 }) {
-  const noun = count === 1 ? one : many;
   return (
     <QueryState
       enabled={ready}
@@ -43,7 +43,7 @@ export function PagedResult({
       emptyMessage={emptyMessage}
     >
       <p role="status">
-        {query.isFetchingNextPage ? `Cargando más ${many}.` : `Mostrando ${count} ${noun}.`}
+        {query.isFetchingNextPage ? shellCopy.loadingMoreNoun(many) : shellCopy.showing(count, one, many)}
       </p>
       {children}
       {query.hasNextPage ? (
@@ -54,7 +54,7 @@ export function PagedResult({
           onClick={() => void query.fetchNextPage()}
           className={secondaryButtonClass}
         >
-          {query.isFetchingNextPage ? "Cargando…" : "Cargar más"}
+          {query.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
         </button>
       ) : null}
     </QueryState>

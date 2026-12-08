@@ -18,16 +18,15 @@ import { FINANCE_PAGE_SIZE, createTransfer, readTransfers } from "@/lib/api/fina
 import { readTransferCreate } from "@/lib/finance-form";
 import { formatDate, formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { financeCopy } from "@/lib/copy/finance";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "finance-session";
 
 export function TransfersSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Transferencias entre cuentas de la misma organización y la misma moneda. El origen y el
-        destino no pueden ser la misma cuenta.
-      </p>
+      <p className="text-sm">{financeCopy.transferenciasEntreCuentasDeLaMisma}</p>
       <TransferList ready={ready} farmId={farmId} />
       <TransferForm ready={ready} farmId={farmId} />
     </div>
@@ -49,8 +48,8 @@ function TransferList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /finance/transfers, de 20 en 20.</p>
+      <h2 className="text-lg font-semibold">{financeCopy.consulta}</h2>
+      <p className="text-sm">{financeCopy.getFinanceTransfersDe20En}</p>
       <button
         type="button"
         disabled={!ready || transfers.isFetching}
@@ -58,16 +57,16 @@ function TransferList({ ready, farmId }: { ready: boolean; farmId: string }) {
         onClick={() => void transfers.refetch()}
         className={secondaryButtonClass}
       >
-        {transfers.isFetching ? "Consultando…" : "Actualizar transferencias"}
+        {transfers.isFetching ? shellCopy.loading : financeCopy.actualizarTransferencias}
       </button>
       <PagedResult
         ready={ready}
         sessionId={SESSION}
         query={transfers}
         count={rows.length}
-        one="transferencia"
-        many="transferencias"
-        emptyMessage="No hay transferencias para esta finca."
+        one={financeCopy.transferencia}
+        many={financeCopy.transferencias}
+        emptyMessage={financeCopy.noHayTransferenciasParaEstaFinca}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
@@ -75,7 +74,7 @@ function TransferList({ ready, farmId }: { ready: boolean; farmId: string }) {
               <span className="font-semibold">
                 {item.source_account_code} → {item.destination_account_code}
               </span>
-              {`. ${item.amount} ${item.currency}. ${formatDate(item.occurred_on)}. ${item.reference ? `Referencia ${item.reference}. ` : ""}${formatWhen(item.created_at)}. Id ${item.id}.`}
+              {`. ${item.amount} ${item.currency}. ${formatDate(item.occurred_on)}. ${item.reference ? `${financeCopy.referencia}${item.reference}. ` : ""}${formatWhen(item.created_at)}${financeCopy.id}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -100,7 +99,7 @@ function TransferForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -120,24 +119,24 @@ function TransferForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Nueva transferencia</h2>
-      <p className="text-sm">POST /finance/transfers. Si no se confirma, el reintento manual usa la misma clave.</p>
-      <Field label="Id de la cuenta de origen">
+      <h2 className="text-lg font-semibold">{financeCopy.nuevaTransferencia}</h2>
+      <p className="text-sm">{financeCopy.postFinanceTransfersSiNoSe}</p>
+      <Field label={financeCopy.idDeLaCuentaDeOrigen}>
         <input value={sourceId} onChange={(event) => setSourceId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id de la cuenta de destino">
+      <Field label={financeCopy.idDeLaCuentaDeDestino}>
         <input value={destinationId} onChange={(event) => setDestinationId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Monto">
+      <Field label={financeCopy.monto}>
         <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Fecha">
+      <Field label={financeCopy.fecha}>
         <input type="date" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} className={inputClass} />
       </Field>
-      <Field label="Referencia, si aplica">
+      <Field label={financeCopy.referenciaSiAplica}>
         <input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nota, si aplica">
+      <Field label={financeCopy.notaSiAplica}>
         <input value={note} onChange={(event) => setNote(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -146,7 +145,7 @@ function TransferForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar transferencia"}
+        {create.isPending ? shellCopy.sending : financeCopy.registrarTransferencia}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -155,7 +154,7 @@ function TransferForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Transferencia registrada. ${created.amount} ${created.currency}. Id ${created.id}.`
+            ? `${financeCopy.transferenciaRegistrada}${created.amount} ${created.currency}${financeCopy.id}${created.id}.`
             : null
         }
       />

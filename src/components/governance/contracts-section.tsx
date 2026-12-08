@@ -28,6 +28,8 @@ import {
 } from "@/lib/api/governance";
 import { formatDate, yesNo } from "@/lib/format";
 import { readContractCreate, readContractId, readRateUpdate } from "@/lib/governance-form";
+import { governanceCopy } from "@/lib/copy/governance";
+import { shellCopy } from "@/lib/copy/shell";
 
 export function ContractsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   const vigencia = useQuery({
@@ -40,16 +42,16 @@ export function ContractsSection({ ready, farmId }: { ready: boolean; farmId: st
   return (
     <div className="grid gap-4">
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Vigencia</h2>
-        <p className="text-sm">GET /governance/contracts/vigencia de la finca activa.</p>
+        <h2 className="text-lg font-semibold">{governanceCopy.vigencia}</h2>
+        <p className="text-sm">{governanceCopy.getGovernanceContractsVigenciaDeLa}</p>
         <QueryState
           enabled={ready}
           query={vigencia}
           empty={vigencia.isSuccess && rows.length === 0}
-          emptyMessage="No hay contratos para esta finca."
+          emptyMessage={governanceCopy.noHayContratosParaEstaFinca}
         >
           <p role="status">
-            {`Mostrando ${rows.length} ${rows.length === 1 ? "contrato" : "contratos"}.`}
+            {`${governanceCopy.mostrando}${rows.length} ${rows.length === 1 ? "contrato" : "contratos"}.`}
           </p>
           <ul className="grid gap-2">
             {rows.map((item) => (
@@ -57,19 +59,19 @@ export function ContractsSection({ ready, farmId }: { ready: boolean; farmId: st
                 <span className="font-semibold">{CONTRACT_STATUS_LABELS[item.status]}</span>
                 {" · "}
                 {item.contract_id}
-                {" · persona "}
+                {governanceCopy.persona}
                 {item.user_id}
-                {". Inicio "}
+                {governanceCopy.inicio}
                 {formatDate(item.start_date)}
-                {". Fin "}
+                {governanceCopy.fin}
                 {formatDate(item.end_date)}
-                {". Gracia "}
+                {governanceCopy.gracia}
                 {formatDate(item.grace_until)}
-                {". Subida "}
+                {governanceCopy.subida}
                 {yesNo(item.allows_upload)}
-                {". Cambios operativos "}
+                {governanceCopy.cambiosOperativos}
                 {yesNo(item.allows_operational_changes)}
-                {". Activo "}
+                {governanceCopy.activo}
                 {yesNo(item.is_active)}.
               </li>
             ))}
@@ -101,7 +103,7 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -129,12 +131,12 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Crear contrato</h2>
-      <p className="text-sm">POST /governance/contracts con una sola clave de idempotencia.</p>
-      <Field label="Id de la persona">
+      <h2 className="text-lg font-semibold">{governanceCopy.crearContrato}</h2>
+      <p className="text-sm">{governanceCopy.postGovernanceContractsConUnaSola}</p>
+      <Field label={governanceCopy.idDeLaPersona}>
         <input value={userId} onChange={(event) => setUserId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Tipo">
+      <Field label={governanceCopy.tipo}>
         <select
           value={contractType}
           onChange={(event) => setContractType(event.target.value as ContractType)}
@@ -147,27 +149,25 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           ))}
         </select>
       </Field>
-      <Field label="Salario base">
+      <Field label={governanceCopy.salarioBase}>
         <input value={baseSalary} onChange={(event) => setBaseSalary(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Tarifa por unidad">
+      <Field label={governanceCopy.tarifaPorUnidad}>
         <input value={rate} onChange={(event) => setRate(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Inicio">
+      <Field label={governanceCopy.inicio2}>
         <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} className={inputClass} />
       </Field>
-      <Field label="Fin, si tiene">
+      <Field label={governanceCopy.finSiTiene}>
         <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} className={inputClass} />
       </Field>
-      <Field label="Fecha efectiva de la tarifa">
+      <Field label={governanceCopy.fechaEfectivaDeLaTarifa}>
         <input type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} className={inputClass} />
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />
-        Contrato activo
-      </label>
+        <input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} />{governanceCopy.contratoActivo}</label>
       <div className="grid gap-2">
-        <p className="text-sm font-semibold">Excepciones de permiso</p>
+        <p className="text-sm font-semibold">{governanceCopy.excepcionesDePermiso}</p>
         {exceptions.map((item, index) => (
           <div key={index} className="grid gap-2 sm:grid-cols-[1fr_8rem_auto]">
             <input
@@ -177,7 +177,7 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
                   rowIndex === index ? { ...row, permission: event.target.value } : row,
                 ))
               }
-              placeholder="modulo.permiso"
+              placeholder={governanceCopy.moduloPermiso}
               autoComplete="off"
               className={inputClass}
             />
@@ -192,25 +192,21 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
               }
               className={inputClass}
             >
-              <option value="GRANT">Conceder</option>
-              <option value="DENY">Denegar</option>
+              <option value="GRANT">{governanceCopy.conceder}</option>
+              <option value="DENY">{governanceCopy.denegar}</option>
             </select>
             <button
               type="button"
               className={secondaryButtonClass}
               onClick={() => setExceptions(exceptions.filter((_, rowIndex) => rowIndex !== index))}
-            >
-              Quitar
-            </button>
+            >{governanceCopy.quitar}</button>
           </div>
         ))}
         <button
           type="button"
           className={secondaryButtonClass}
           onClick={() => setExceptions([...exceptions, { permission: "", effect: "GRANT" }])}
-        >
-          Añadir excepción
-        </button>
+        >{governanceCopy.anadirExcepcion}</button>
       </div>
       <button
         type="submit"
@@ -218,7 +214,7 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : "governance-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear contrato"}
+        {create.isPending ? shellCopy.sending : governanceCopy.crearContrato}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -227,7 +223,7 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={create.isError ? create.error : null}
         success={
           create.isSuccess && create.data
-            ? `Contrato creado ${create.data.id}. ${CONTRACT_TYPE_LABELS[create.data.contract_type]}.`
+            ? `${governanceCopy.contratoCreado}${create.data.id}. ${CONTRACT_TYPE_LABELS[create.data.contract_type]}.`
             : null
         }
       />
@@ -251,7 +247,7 @@ function RateUpdate({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (update.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -274,18 +270,18 @@ function RateUpdate({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Cambiar tarifa</h2>
+      <h2 className="text-lg font-semibold">{governanceCopy.cambiarTarifa}</h2>
       <p className="text-sm">PATCH /governance/contracts/{"{contract_id}"}/rate.</p>
-      <Field label="Id del contrato">
+      <Field label={governanceCopy.idDelContrato}>
         <input value={contractId} onChange={(event) => setContractId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nueva tarifa">
+      <Field label={governanceCopy.nuevaTarifa}>
         <input value={newRate} onChange={(event) => setNewRate(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Fecha efectiva">
+      <Field label={governanceCopy.fechaEfectiva}>
         <input type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} className={inputClass} />
       </Field>
-      <Field label="Motivo, si aplica">
+      <Field label={governanceCopy.motivoSiAplica}>
         <input value={reason} onChange={(event) => setReason(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -294,7 +290,7 @@ function RateUpdate({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : "governance-session"}
         className={primaryButtonClass}
       >
-        {update.isPending ? "Enviando…" : "Guardar tarifa"}
+        {update.isPending ? shellCopy.sending : governanceCopy.guardarTarifa}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -303,7 +299,7 @@ function RateUpdate({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={update.isError ? update.error : null}
         success={
           update.isSuccess && update.data
-            ? `Tarifa ${update.data.rate_per_unit} desde ${formatDate(update.data.effective_date)}.`
+            ? `${governanceCopy.tarifa}${update.data.rate_per_unit}${governanceCopy.desde}${formatDate(update.data.effective_date)}.`
             : null
         }
       />
@@ -346,10 +342,10 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Historial de tarifas</h2>
+      <h2 className="text-lg font-semibold">{governanceCopy.historialDeTarifas}</h2>
       <p className="text-sm">GET /governance/contracts/{"{contract_id}"}/rates.</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id del contrato">
+        <Field label={governanceCopy.idDelContrato}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
         <button
@@ -357,9 +353,7 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           disabled={!ready}
           aria-describedby={ready ? undefined : "governance-session"}
           className={secondaryButtonClass}
-        >
-          Consultar tarifas
-        </button>
+        >{governanceCopy.consultarTarifas}</button>
         <FormError message={formError} />
       </form>
       {contractId ? (
@@ -367,10 +361,10 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           enabled={ready}
           query={rates}
           empty={rates.isSuccess && rows.length === 0}
-          emptyMessage="Este contrato no tiene tarifas registradas."
+          emptyMessage={governanceCopy.esteContratoNoTieneTarifasRegistradas}
         >
           <p role="status">
-            {`Mostrando ${rows.length} ${rows.length === 1 ? "tarifa" : "tarifas"}.`}
+            {`${governanceCopy.mostrando}${rows.length} ${rows.length === 1 ? "tarifa" : "tarifas"}.`}
           </p>
           <ul className="grid gap-2 text-sm">
             {rows.map((item) => (
@@ -387,12 +381,10 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
               onClick={() => void rates.fetchNextPage()}
               className={secondaryButtonClass}
             >
-              {rates.isFetchingNextPage ? "Cargando…" : "Cargar más"}
-            </button>
-          ) : null}
-        </QueryState>
+              {rates.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
+            </button>) : null}</QueryState>
       ) : (
-        <p role="status">Escribe el UUID del contrato para ver sus tarifas.</p>
+        <p role="status">{governanceCopy.escribeElUuidDelContratoPara}</p>
       )}
     </section>
   );

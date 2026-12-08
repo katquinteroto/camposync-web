@@ -25,6 +25,8 @@ import {
 } from "@/lib/api/governance";
 import { yesNo } from "@/lib/format";
 import { readRoleCreate, readUserId } from "@/lib/governance-form";
+import { governanceCopy } from "@/lib/copy/governance";
+import { shellCopy } from "@/lib/copy/shell";
 
 export function RolesSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   const roles = useQuery({
@@ -36,8 +38,8 @@ export function RolesSection({ ready, farmId }: { ready: boolean; farmId: string
   return (
     <div className="grid gap-4">
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Catálogo y asignaciones</h2>
-        <p className="text-sm">GET /governance/roles de la finca en X-Farm-ID.</p>
+        <h2 className="text-lg font-semibold">{governanceCopy.catalogoYAsignaciones}</h2>
+        <p className="text-sm">{governanceCopy.getGovernanceRolesDeLaFinca}</p>
         <QueryState
           enabled={ready}
           query={roles}
@@ -54,14 +56,14 @@ export function RolesSection({ ready, farmId }: { ready: boolean; farmId: string
                   <li key={entry.role_code} className="text-sm">
                     <span className="font-semibold">{entry.label}</span>
                     {entry.can_alter_operational_records
-                      ? " Puede cambiar registros operativos."
-                      : " No cambia registros operativos."}{" "}
+                      ? governanceCopy.puedeCambiarRegistrosOperativos
+                      : governanceCopy.noCambiaRegistrosOperativos}{" "}
                     {entry.base_permissions.length} permisos base.
                   </li>
                 ))}
               </ul>
               {roles.data.assignments.length === 0 ? (
-                <p>No hay roles asignados en esta finca.</p>
+                <p>{governanceCopy.noHayRolesAsignadosEnEsta}</p>
               ) : (
                 <ul className="grid gap-2">
                   {roles.data.assignments.map((assignment) => (
@@ -72,9 +74,7 @@ export function RolesSection({ ready, farmId }: { ready: boolean; farmId: string
                   ))}
                 </ul>
               )}
-            </div>
-          ) : null}
-        </QueryState>
+            </div>) : null}</QueryState>
       </section>
       <RoleCreate ready={ready} farmId={farmId} />
       <EffectiveLookup ready={ready} farmId={farmId} />
@@ -93,7 +93,7 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -111,9 +111,9 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Asignar rol</h2>
-      <p className="text-sm">POST /governance/roles con X-Idempotency-Key reutilizable.</p>
-      <Field label="Id de la persona">
+      <h2 className="text-lg font-semibold">{governanceCopy.asignarRol}</h2>
+      <p className="text-sm">{governanceCopy.postGovernanceRolesConXIdempotency}</p>
+      <Field label={governanceCopy.idDeLaPersona}>
         <input
           value={userId}
           onChange={(event) => setUserId(event.target.value)}
@@ -121,7 +121,7 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           className={inputClass}
         />
       </Field>
-      <Field label="Rol">
+      <Field label={governanceCopy.rol2}>
         <select
           value={roleCode}
           onChange={(event) => setRoleCode(event.target.value as RoleCode)}
@@ -140,7 +140,7 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : "governance-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Asignar rol"}
+        {create.isPending ? shellCopy.sending : governanceCopy.asignarRol}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -149,7 +149,7 @@ function RoleCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={create.isError ? create.error : null}
         success={
           create.isSuccess && create.data
-            ? `Rol asignado: ${ROLE_LABELS[create.data.role_code]}.`
+            ? `${governanceCopy.rolAsignado}${ROLE_LABELS[create.data.role_code]}.`
             : null
         }
       />
@@ -182,10 +182,10 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Permisos efectivos</h2>
+      <h2 className="text-lg font-semibold">{governanceCopy.permisosEfectivos}</h2>
       <p className="text-sm">GET /governance/roles/effective/{"{user_id}"}.</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la persona">
+        <Field label={governanceCopy.idDeLaPersona}>
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -198,9 +198,7 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
           disabled={!ready}
           aria-describedby={ready ? undefined : "governance-session"}
           className={secondaryButtonClass}
-        >
-          Consultar permisos
-        </button>
+        >{governanceCopy.consultarPermisos}</button>
         <FormError message={formError} />
       </form>
       {userId ? (
@@ -221,28 +219,26 @@ function EffectiveLookup({ ready, farmId }: { ready: boolean; farmId: string }) 
                 Contrato:{" "}
                 {effective.data.contract_status
                   ? CONTRACT_STATUS_LABELS[effective.data.contract_status]
-                  : "sin estado"}
+                  : governanceCopy.sinEstado}
                 .
               </p>
               <p>Permisos efectivos: {effective.data.effective_permissions.length}.</p>
               {effective.data.exceptions.length === 0 ? (
-                <p>Sin excepciones de permiso.</p>
+                <p>{governanceCopy.sinExcepcionesDePermiso}</p>
               ) : (
                 <ul>
                   {effective.data.exceptions.map((item) => (
                     <li key={`${item.permission}-${item.effect}`}>
-                      {item.permission} {item.effect === "GRANT" ? "concedido" : "denegado"}
-                      {item.applied ? ", aplicado" : ", no aplicado"}
+                      {item.permission} {item.effect === "GRANT" ? governanceCopy.concedido : governanceCopy.denegado}
+                      {item.applied ? governanceCopy.aplicado : governanceCopy.noAplicado}
                       {item.reason ? `. ${item.reason}` : ""}.
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
-          ) : null}
-        </QueryState>
+            </div>) : null}</QueryState>
       ) : (
-        <p role="status">Escribe un UUID para consultar los permisos efectivos.</p>
+        <p role="status">{governanceCopy.escribeUnUuidParaConsultarLos}</p>
       )}
     </section>
   );

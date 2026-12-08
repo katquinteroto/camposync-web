@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { shellCopy } from "@/lib/copy/shell";
 import { useSession } from "@/providers";
 
 export function SessionControls() {
@@ -11,7 +12,7 @@ export function SessionControls() {
 
   function saveFarm() {
     if (!farmDraft.trim()) {
-      setFormError("Escribe la finca");
+      setFormError(shellCopy.writeFarm);
       return;
     }
     setFormError(null);
@@ -19,13 +20,13 @@ export function SessionControls() {
       setFarmId(farmDraft);
       setFarmDraft("");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "No se pudo guardar la finca");
+      setFormError(error instanceof Error ? error.message : shellCopy.farmSaveFailed);
     }
   }
 
   function saveToken() {
     if (!tokenDraft.trim()) {
-      setFormError("Escribe el token");
+      setFormError(shellCopy.writeToken);
       return;
     }
     setFormError(null);
@@ -33,16 +34,16 @@ export function SessionControls() {
       setAccessToken(tokenDraft);
       setTokenDraft("");
     } catch (error) {
-      setFormError(error instanceof Error ? error.message : "No se pudo guardar el token");
+      setFormError(error instanceof Error ? error.message : shellCopy.tokenSaveFailed);
     }
   }
 
   return (
     <section className="rounded-lg border border-stone-300 bg-white p-3">
-      <h2 className="text-sm font-semibold">Sesión y finca</h2>
+      <h2 className="text-sm font-semibold">{shellCopy.sessionTitle}</h2>
       <p className="mt-2 text-sm" role="status" aria-live="polite">
-        {session?.farmId ? `Finca activa: ${session.farmId}` : "Sin finca activa."}{" "}
-        {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
+        {session?.farmId ? shellCopy.activeFarm(session.farmId) : shellCopy.noFarm}{" "}
+        {session?.accessToken ? shellCopy.tokenStored : shellCopy.noToken}
       </p>
       <form
         className="mt-3 grid gap-2"
@@ -52,17 +53,17 @@ export function SessionControls() {
         }}
       >
         <label className="grid gap-1 text-sm">
-          Finca (X-Farm-ID)
+          {shellCopy.farmField}
           <input
             value={farmDraft}
             onChange={(event) => setFarmDraft(event.target.value)}
-            placeholder={session?.farmId ?? "Identificador de la finca"}
+            placeholder={session?.farmId ?? shellCopy.farmPlaceholder}
             autoComplete="off"
             className="rounded-md border border-stone-300 px-3 py-2 text-base"
           />
         </label>
         <button type="submit" className="rounded-md bg-stone-900 px-3 py-2 text-sm text-white">
-          Usar finca
+          {shellCopy.useFarm}
         </button>
       </form>
       <form
@@ -73,19 +74,19 @@ export function SessionControls() {
         }}
       >
         <label className="grid gap-1 text-sm">
-          Token
+          {shellCopy.tokenField}
           <input
             value={tokenDraft}
             onChange={(event) => setTokenDraft(event.target.value)}
             type="password"
             autoComplete="off"
             spellCheck={false}
-            placeholder="Pega el token. No se vuelve a mostrar."
+            placeholder={shellCopy.tokenPlaceholder}
             className="rounded-md border border-stone-300 px-3 py-2 text-base"
           />
         </label>
         <button type="submit" className="rounded-md bg-stone-900 px-3 py-2 text-sm text-white">
-          Guardar token
+          {shellCopy.saveToken}
         </button>
       </form>
       {formError ? (
@@ -101,7 +102,7 @@ export function SessionControls() {
         }}
         className="mt-3 text-sm underline"
       >
-        Cerrar sesión
+        {shellCopy.signOut}
       </button>
     </section>
   );

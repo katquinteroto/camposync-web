@@ -2,23 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { shellCopy } from "@/lib/copy/shell";
 
 const MODULES = [
-  { href: "/", label: "Inicio" },
-  { href: "/governance", label: "Gobernanza" },
-  { href: "/inventory", label: "Inventario" },
-  { href: "/operations", label: "Operaciones" },
-  { href: "/finance", label: "Finanzas" },
-  { href: "/sync", label: "Sincronización" },
-  { href: "/intelligence", label: "Inteligencia" },
+  { href: "/", label: shellCopy.home },
+  { href: "/governance", label: shellCopy.governance },
+  { href: "/inventory", label: shellCopy.inventory },
+  { href: "/operations", label: shellCopy.operations },
+  { href: "/finance", label: shellCopy.finance },
+  { href: "/sync", label: shellCopy.sync },
+  { href: "/intelligence", label: shellCopy.intelligence },
 ] as const;
 
 export function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Módulos" className="rounded-lg border border-stone-300 bg-white">
-      <p className="border-b border-stone-200 px-3 py-3 text-sm font-semibold">CampoSync</p>
+    <nav aria-label={shellCopy.modules} className="rounded-lg border border-stone-300 bg-white">
+      <p className="border-b border-stone-200 px-3 py-3 text-sm font-semibold">{shellCopy.brand}</p>
       <ul>
         {MODULES.map((module) => {
           const active =

@@ -2,6 +2,8 @@
 
 import type { ReactNode } from "react";
 import { describeApiError } from "@/lib/api/errors";
+import { shellCopy } from "@/lib/copy/shell";
+import { validation } from "@/lib/copy/validation";
 
 export const inputClass = "w-full rounded-md border border-stone-300 px-3 py-2 text-base";
 export const primaryButtonClass =
@@ -48,9 +50,9 @@ export function MutationNotice({
   success: string | null;
 }) {
   if (paused) {
-    return <p role="status">Sin conexión. El envío espera a la red.</p>;
+    return <p role="status">{shellCopy.sendWaiting}</p>;
   }
-  if (pending) return <p role="status">Enviando…</p>;
+  if (pending) return <p role="status">{shellCopy.sending}</p>;
   if (error) {
     return (
       <p className="text-sm text-red-800" role="alert">
@@ -76,12 +78,12 @@ export function QueryState({
   children: ReactNode;
 }) {
   if (!enabled && !query.isError) {
-    return <p role="status">Falta el token o la finca activa.</p>;
+    return <p role="status">{shellCopy.missingSession}</p>;
   }
   if (query.fetchStatus === "paused" && query.data === undefined) {
-    return <p role="status">Sin conexión. La consulta espera a la red.</p>;
+    return <p role="status">{shellCopy.readWaiting}</p>;
   }
-  if (query.isLoading) return <p role="status">Consultando…</p>;
+  if (query.isLoading) return <p role="status">{shellCopy.loading}</p>;
   if (query.isError && query.data === undefined) {
     return (
       <p className="text-sm text-red-800" role="alert">
@@ -102,5 +104,5 @@ export function QueryState({
 }
 
 export function formMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Revisa el formulario";
+  return error instanceof Error ? error.message : validation.formReview;
 }

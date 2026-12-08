@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { TASK_STATUSES } from "../src/lib/api/intelligence";
-import { isUuid } from "../src/lib/api/inventory";
-import { requireChoice, requireDate, requireUuid } from "../src/lib/fields";
+import { fieldLabel, validation } from "../src/lib/copy/validation";
+import { isUuid, requireChoice, requireDate, requireUuid } from "../src/lib/fields";
 import { readAccountCreate, readTransferCreate } from "../src/lib/finance-form";
 import { readRuleUpsert, readTaskCreate } from "../src/lib/intelligence-form";
 import { previewAllocation, readCatalogCreate } from "../src/lib/operations-form";
@@ -16,17 +16,27 @@ describe("validaciones de formulario", () => {
   it("normaliza un UUID y rechaza uno inválido o una fecha imposible", () => {
     assert.equal(isUuid(`  ${ANIMAL.toUpperCase()}  `), true);
     assert.equal(isUuid("no-es-uuid"), false);
-    assert.equal(requireUuid(ANIMAL.toUpperCase(), "El animal"), ANIMAL);
-    assert.throws(() => requireUuid("123", "El animal"), /UUID/);
-    assert.equal(requireDate("2024-02-29", "La fecha"), "2024-02-29");
-    assert.throws(() => requireDate("2026-02-29", "La fecha"), /no es una fecha válida/);
-    assert.throws(() => requireDate("2026-13-01", "La fecha"), /no es una fecha válida/);
-    assert.throws(() => requireDate("ayer", "La fecha"), /debe ser una fecha/);
+    assert.equal(requireUuid(ANIMAL.toUpperCase(), fieldLabel.animal), ANIMAL);
+    assert.throws(() => requireUuid("123", fieldLabel.animal), {
+      message: validation.uuid(fieldLabel.animal),
+    });
+    assert.equal(requireDate("2024-02-29", fieldLabel.date), "2024-02-29");
+    assert.throws(() => requireDate("2026-02-29", fieldLabel.date), {
+      message: validation.dateInvalid(fieldLabel.date),
+    });
+    assert.throws(() => requireDate("2026-13-01", fieldLabel.date), {
+      message: validation.dateInvalid(fieldLabel.date),
+    });
+    assert.throws(() => requireDate("ayer", fieldLabel.date), {
+      message: validation.dateShape(fieldLabel.date),
+    });
   });
 
   it("acepta el filtro de estado de tarea y un código de catálogo libre", () => {
-    assert.equal(requireChoice("PENDIENTE", TASK_STATUSES, "El estado no es válido"), "PENDIENTE");
-    assert.throws(() => requireChoice("ABIERTA", TASK_STATUSES, "El estado no es válido"), /estado/);
+    assert.equal(requireChoice("PENDIENTE", TASK_STATUSES, fieldLabel.taskStatus), "PENDIENTE");
+    assert.throws(() => requireChoice("ABIERTA", TASK_STATUSES, fieldLabel.taskStatus), {
+      message: fieldLabel.taskStatus,
+    });
     const catalog = readCatalogCreate({
       catalogCode: "ESPECIE",
       code: "Lote 1",
@@ -84,7 +94,7 @@ describe("validaciones de formulario", () => {
           baselineDays: "",
           lookaheadDays: "",
         }),
-      /menor que 1/,
+      { message: validation.dropRatio },
     );
     assert.throws(
       () =>
@@ -97,7 +107,7 @@ describe("validaciones de formulario", () => {
           baselineDays: "",
           lookaheadDays: "31",
         }),
-      /fuera de rango/,
+      { message: validation.outOfRange(fieldLabel.lookahead) },
     );
   });
 
@@ -130,9 +140,9 @@ describe("validaciones de formulario", () => {
           reference: "",
           note: "",
         }),
-      /misma cuenta/,
+      { message: validation.sameAccount },
     );
-    assert.throws(() => readPullCursor("ayer"), /no es válida/);
+    assert.throws(() => readPullCursor("ayer"), { message: validation.instantInvalid });
     const push = readSyncPush({
       deviceId: "tablet-1",
       cursor: "2026-01-01T00:00:00Z",
@@ -154,7 +164,7 @@ describe("validaciones de formulario", () => {
           payload: "",
           clientTimestamp: "",
         }),
-      /acción/,
+      { message: validation.syncAction },
     );
     assert.throws(
       () =>
@@ -164,14 +174,14 @@ describe("validaciones de formulario", () => {
           entityType: "animal",
           entityId: "1",
         }),
-      /no es válido/,
+      { message: validation.notValid(fieldLabel.fileName) },
     );
   });
 
   it("muestra el reparto igual de 10.00 entre 3 animales", () => {
     assert.equal(
       previewAllocation("10.00", [ANIMAL, OTHER, THIRD]),
-      "Reparto igual: 3.34, 3.33, 3.33.",
+      validation.equalSplit("3.34, 3.33, 3.33"),
     );
     assert.equal(previewAllocation("10.00", ["", "no"]), null);
   });

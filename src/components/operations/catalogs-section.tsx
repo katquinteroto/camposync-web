@@ -24,16 +24,15 @@ import {
 } from "@/lib/api/operations";
 import { readCatalogCreate } from "@/lib/operations-form";
 import { slowReadOptions } from "@/providers/query-provider";
+import { operationsCopy } from "@/lib/copy/operations";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "operations-session";
 
 export function CatalogsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Catálogos de la organización: especie, raza, tipo de unidad y centro de costo. El lote usa un
-        tipo de unidad activo. El animal usa una especie activa.
-      </p>
+      <p className="text-sm">{operationsCopy.catalogosDeLaOrganizacionEspecieRaza}</p>
       <CatalogList ready={ready} farmId={farmId} />
       <CatalogForm ready={ready} farmId={farmId} />
     </div>
@@ -69,16 +68,16 @@ function CatalogList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /operations/catalogs, de 20 en 20. Puedes filtrar por código.</p>
+      <h2 className="text-lg font-semibold">{operationsCopy.consulta}</h2>
+      <p className="text-sm">{operationsCopy.getOperationsCatalogsDe20En}</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Catálogo">
+        <Field label={operationsCopy.catalogo}>
           <select
             value={draft}
             onChange={(event) => setDraft(event.target.value as "" | CatalogCode)}
             className={inputClass}
           >
-            <option value="">Todos</option>
+            <option value="">{operationsCopy.todos}</option>
             {CATALOG_CODES.map((code) => (
               <option key={code} value={code}>
                 {CATALOG_LABELS[code]}
@@ -92,7 +91,7 @@ function CatalogList({ ready, farmId }: { ready: boolean; farmId: string }) {
           aria-describedby={ready ? undefined : SESSION}
           className={secondaryButtonClass}
         >
-          {catalogs.isFetching ? "Consultando…" : "Consultar catálogos"}
+          {catalogs.isFetching ? shellCopy.loading : operationsCopy.consultarCatalogos}
         </button>
       </form>
       <PagedResult
@@ -100,15 +99,15 @@ function CatalogList({ ready, farmId }: { ready: boolean; farmId: string }) {
         sessionId={SESSION}
         query={catalogs}
         count={rows.length}
-        one="catálogo"
-        many="catálogos"
-        emptyMessage="No hay catálogos para este filtro."
+        one={operationsCopy.catalogo2}
+        many={operationsCopy.catalogos}
+        emptyMessage={operationsCopy.noHayCatalogosParaEsteFiltro}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.name}</span>
-              {`. ${CATALOG_LABELS[item.catalog_code]}. Código ${item.code}. ${item.active ? "Activo." : "Inactivo."} Id ${item.id}.`}
+              {`. ${CATALOG_LABELS[item.catalog_code]}${operationsCopy.codigo2}${item.code}. ${item.active ? operationsCopy.activo : operationsCopy.inactivo}${operationsCopy.id2}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -132,7 +131,7 @@ function CatalogForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -156,12 +155,9 @@ function CatalogForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Alta</h2>
-      <p className="text-sm">
-        POST /operations/catalogs. Si no se confirma, el reintento manual usa la misma clave. En una
-        especie puedes anotar destinos de retiro, separados por coma.
-      </p>
-      <Field label="Catálogo">
+      <h2 className="text-lg font-semibold">{operationsCopy.alta}</h2>
+      <p className="text-sm">{operationsCopy.postOperationsCatalogsSiNoSe}</p>
+      <Field label={operationsCopy.catalogo}>
         <select
           value={catalogCode}
           onChange={(event) => setCatalogCode(event.target.value as CatalogCode)}
@@ -174,18 +170,18 @@ function CatalogForm({ ready, farmId }: { ready: boolean; farmId: string }) {
           ))}
         </select>
       </Field>
-      <Field label="Código">
+      <Field label={operationsCopy.codigo}>
         <input value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nombre">
+      <Field label={operationsCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       {catalogCode === "ESPECIE" ? (
         <>
-          <Field label="Destinos que bloquean el ordeño, si aplica">
+          <Field label={operationsCopy.destinosQueBloqueanElOrdenoSi}>
             <input value={milking} onChange={(event) => setMilking(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
-          <Field label="Destinos que bloquean la venta, si aplica">
+          <Field label={operationsCopy.destinosQueBloqueanLaVentaSi}>
             <input value={sale} onChange={(event) => setSale(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
         </>
@@ -196,14 +192,14 @@ function CatalogForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear catálogo"}
+        {create.isPending ? shellCopy.sending : operationsCopy.crearCatalogo}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Catálogo creado: ${created.name}. Id ${created.id}.` : null}
+        success={created ? `${operationsCopy.catalogoCreado}${created.name}${operationsCopy.id}${created.id}.` : null}
       />
     </form>
   );

@@ -50,13 +50,6 @@ export const CONFLICT_STATUS_LABELS: Record<ConflictStatus, string> = {
   RESOLVED_SERVER: "Resuelto con el servidor",
 };
 
-const UUID_TEXT =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID_TEXT.test(value.trim());
-}
-
 export type GeoPoint = {
   type: "Point";
   coordinates: [number, number];

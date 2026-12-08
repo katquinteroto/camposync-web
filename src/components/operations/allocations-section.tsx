@@ -18,16 +18,15 @@ import { OPERATIONS_PAGE_SIZE, createAllocation, readAllocations } from "@/lib/a
 import { previewAllocation, readAllocationCreate } from "@/lib/operations-form";
 import { formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { operationsCopy } from "@/lib/copy/operations";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "operations-session";
 
 export function AllocationsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        El contrato reparte un monto, en centavos y en partes iguales, entre animales activos de la
-        finca. La suma de las partes es el monto.
-      </p>
+      <p className="text-sm">{operationsCopy.elContratoReparteUnMontoEn}</p>
       <AllocationList ready={ready} farmId={farmId} />
       <AllocationForm ready={ready} farmId={farmId} />
     </div>
@@ -49,8 +48,8 @@ function AllocationList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /operations/allocations, de 20 en 20.</p>
+      <h2 className="text-lg font-semibold">{operationsCopy.consulta}</h2>
+      <p className="text-sm">{operationsCopy.getOperationsAllocationsDe20En}</p>
       <button
         type="button"
         disabled={!ready || allocations.isFetching}
@@ -58,22 +57,22 @@ function AllocationList({ ready, farmId }: { ready: boolean; farmId: string }) {
         onClick={() => void allocations.refetch()}
         className={secondaryButtonClass}
       >
-        {allocations.isFetching ? "Consultando…" : "Actualizar prorrateos"}
+        {allocations.isFetching ? shellCopy.loading : operationsCopy.actualizarProrrateos}
       </button>
       <PagedResult
         ready={ready}
         sessionId={SESSION}
         query={allocations}
         count={rows.length}
-        one="prorrateo"
-        many="prorrateos"
-        emptyMessage="Esta finca no tiene prorrateos."
+        one={operationsCopy.prorrateo}
+        many={operationsCopy.prorrateos}
+        emptyMessage={operationsCopy.estaFincaNoTieneProrrateos}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.amount}</span>
-              {` en ${item.lines.length} partes. ${item.reference ? `Referencia ${item.reference}. ` : ""}${formatWhen(item.created_at)}. Id ${item.id}.`}
+              {`${operationsCopy.en}${item.lines.length}${operationsCopy.partes}${item.reference ? `${operationsCopy.referencia}${item.reference}. ` : ""}${formatWhen(item.created_at)}${operationsCopy.id}${item.id}.`}
               <ul className="mt-1 grid gap-1">
                 {item.lines.map((line) => (
                   <li key={line.animal_id}>
@@ -103,7 +102,7 @@ function AllocationForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -121,18 +120,18 @@ function AllocationForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Reparto</h2>
-      <p className="text-sm">POST /operations/allocations. Si no se confirma, el reintento manual usa la misma clave.</p>
-      <Field label="Monto">
+      <h2 className="text-lg font-semibold">{operationsCopy.reparto}</h2>
+      <p className="text-sm">{operationsCopy.postOperationsAllocationsSiNoSe}</p>
+      <Field label={operationsCopy.monto}>
         <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Referencia, si aplica">
+      <Field label={operationsCopy.referenciaSiAplica}>
         <input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <div className="grid gap-2">
         {animalIds.map((animalId, index) => (
           <div key={index} className="grid gap-2 border-t border-stone-200 pt-2">
-            <Field label="Id del animal">
+            <Field label={operationsCopy.idDelAnimal}>
               <input
                 value={animalId}
                 onChange={(event) =>
@@ -147,31 +146,25 @@ function AllocationForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 type="button"
                 className={secondaryButtonClass}
                 onClick={() => setAnimalIds(animalIds.filter((_, rowIndex) => rowIndex !== index))}
-              >
-                Quitar animal
-              </button>
-            ) : null}
-          </div>
+              >{operationsCopy.quitarAnimal}</button>) : null}</div>
         ))}
-        <button type="button" className={secondaryButtonClass} onClick={() => setAnimalIds([...animalIds, ""])}>
-          Añadir animal
-        </button>
+        <button type="button" className={secondaryButtonClass} onClick={() => setAnimalIds([...animalIds, ""])}>{operationsCopy.anadirAnimal}</button>
       </div>
-      <p role="status">{preview ?? "El reparto se calcula al completar el monto y los animales."}</p>
+      <p role="status">{preview ?? operationsCopy.elRepartoSeCalculaAlCompletar}</p>
       <button
         type="submit"
         disabled={!ready || create.isPending}
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar prorrateo"}
+        {create.isPending ? shellCopy.sending : operationsCopy.registrarProrrateo}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Prorrateo registrado. Id ${created.id}. Monto ${created.amount}.` : null}
+        success={created ? `${operationsCopy.prorrateoRegistradoId}${created.id}${operationsCopy.monto2}${created.amount}.` : null}
       />
     </form>
   );

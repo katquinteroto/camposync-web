@@ -8,15 +8,16 @@ import {
   readConflicts,
   readRolesOverview,
 } from "@/lib/api/governance";
+import { shellCopy } from "@/lib/copy/shell";
 import { formatWhen } from "@/lib/format";
 import { useSession } from "@/providers";
 import { QueryState, cardClass } from "./api-state";
 
 const LINKS = [
-  { href: "/governance?seccion=fincas", label: "Fincas" },
-  { href: "/governance?seccion=roles", label: "Roles y permisos" },
-  { href: "/governance?seccion=contratos", label: "Contratos y tarifas" },
-  { href: "/governance?seccion=control", label: "Aprobación, auditoría y conflictos" },
+  { href: "/governance?seccion=fincas", label: shellCopy.farms },
+  { href: "/governance?seccion=roles", label: shellCopy.roles },
+  { href: "/governance?seccion=contratos", label: shellCopy.contracts },
+  { href: "/governance?seccion=control", label: shellCopy.control },
 ] as const;
 
 export function PanelSummary() {
@@ -44,17 +45,14 @@ export function PanelSummary() {
   return (
     <section className="grid gap-4">
       <header>
-        <h1 className="text-2xl font-semibold">Panel general</h1>
-        <p className="mt-2 text-base">
-          Estado de la sesión y un recorte de gobernanza. Las listas completas se piden al abrir el
-          módulo.
-        </p>
+        <h1 className="text-2xl font-semibold">{shellCopy.homeTitle}</h1>
+        <p className="mt-2 text-base">{shellCopy.homeDescription}</p>
       </header>
       <p className={cardClass} role="status" aria-live="polite">
-        {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
-        {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
+        {farmId ? shellCopy.activeFarmSentence(farmId) : shellCopy.noFarm}{" "}
+        {session?.accessToken ? shellCopy.tokenStored : shellCopy.noToken}
       </p>
-      <nav aria-label="Accesos de gobernanza" className="grid gap-2 sm:grid-cols-2">
+      <nav aria-label={shellCopy.homeNav} className="grid gap-2 sm:grid-cols-2">
         {LINKS.map((link) => (
           <Link
             key={link.href}
@@ -67,7 +65,7 @@ export function PanelSummary() {
         ))}
       </nav>
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Roles</h2>
+        <h2 className="text-lg font-semibold">{shellCopy.rolesHeading}</h2>
         <QueryState
           enabled={ready}
           query={roles}
@@ -76,21 +74,25 @@ export function PanelSummary() {
         >
           {roles.data ? (
             <p role="status" aria-live="polite">
-              Catálogo {roles.data.catalog.length}. Asignaciones {roles.data.assignments.length}.
+              {shellCopy.rolesCount(roles.data.catalog.length, roles.data.assignments.length)}
             </p>
           ) : null}
         </QueryState>
       </section>
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Conflictos pendientes</h2>
+        <h2 className="text-lg font-semibold">{shellCopy.pendingConflicts}</h2>
         <QueryState
           enabled={ready}
           query={conflicts}
           empty={conflicts.isSuccess && (conflicts.data?.length ?? 0) === 0}
-          emptyMessage="Sin conflictos pendientes."
+          emptyMessage={shellCopy.noPendingConflicts}
         >
           <p role="status">
-            {`Mostrando ${conflicts.data?.length ?? 0} ${conflicts.data?.length === 1 ? "conflicto" : "conflictos"}.`}
+            {shellCopy.showing(
+              conflicts.data?.length ?? 0,
+              shellCopy.conflict,
+              shellCopy.conflicts,
+            )}
           </p>
           <ul className="grid gap-2 text-sm">
             {conflicts.data?.map((conflict) => (
@@ -100,20 +102,20 @@ export function PanelSummary() {
             ))}
           </ul>
           {conflicts.data && conflicts.data.length === GOVERNANCE_PREVIEW_SIZE ? (
-            <p className="text-sm">Mostrando los primeros {GOVERNANCE_PREVIEW_SIZE}.</p>
+            <p className="text-sm">{shellCopy.firstItems(GOVERNANCE_PREVIEW_SIZE)}</p>
           ) : null}
         </QueryState>
       </section>
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Auditoría reciente</h2>
+        <h2 className="text-lg font-semibold">{shellCopy.recentAudit}</h2>
         <QueryState
           enabled={ready}
           query={audit}
           empty={audit.isSuccess && (audit.data?.length ?? 0) === 0}
-          emptyMessage="Sin eventos de auditoría."
+          emptyMessage={shellCopy.noAudit}
         >
           <p role="status">
-            {`Mostrando ${audit.data?.length ?? 0} ${audit.data?.length === 1 ? "evento" : "eventos"}.`}
+            {shellCopy.showing(audit.data?.length ?? 0, shellCopy.event, shellCopy.events)}
           </p>
           <ul className="grid gap-2 text-sm">
             {audit.data?.map((entry) => (
@@ -123,7 +125,7 @@ export function PanelSummary() {
             ))}
           </ul>
           {audit.data && audit.data.length === GOVERNANCE_PREVIEW_SIZE ? (
-            <p className="text-sm">Mostrando los primeros {GOVERNANCE_PREVIEW_SIZE}.</p>
+            <p className="text-sm">{shellCopy.firstItems(GOVERNANCE_PREVIEW_SIZE)}</p>
           ) : null}
         </QueryState>
       </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { shellCopy } from "@/lib/copy/shell";
 import {
   clearSession,
   readSession,
@@ -39,6 +40,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession(): SessionContextValue {
   const value = useContext(SessionContext);
-  if (!value) throw new Error("useSession debe usarse dentro de SessionProvider");
+  if (!value) throw new Error(shellCopy.sessionOutsideProvider);
   return value;
 }

@@ -1,3 +1,5 @@
+import { validation } from "@/lib/copy/validation";
+
 export type Session = {
   accessToken: string | null;
   farmId: string | null;
@@ -28,13 +30,13 @@ export function updateSession(patch: Partial<Session>): Session | null {
     patch.accessToken,
     previous?.accessToken ?? null,
     TOKEN_MAX,
-    "El token es demasiado largo",
+    validation.tokenTooLong,
   );
   const farmId = normalizePatch(
     patch.farmId,
     previous?.farmId ?? null,
     FARM_MAX,
-    "La finca no es válida",
+    validation.farmInvalid,
   );
   const next = sessionFrom(accessToken, farmId);
   persist(next);

@@ -1,3 +1,4 @@
+import { apiCopy } from "@/lib/copy/api";
 import { publicEnv } from "@/lib/env";
 import { ApiError, networkError, readErrorDetail } from "./errors";
 import { buildApiHeaders } from "./headers";
@@ -39,10 +40,10 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
     : undefined;
   const farmId = includeFarmId ? (request.farmId ?? session?.farmId ?? undefined) : undefined;
   if (includeAuth && !accessToken?.trim()) {
-    throw fail(new ApiError(0, "Falta el token (Authorization)", "http"));
+    throw fail(new ApiError(0, apiCopy.missingTokenHeader, "http"));
   }
   if (includeFarmId && !farmId?.trim()) {
-    throw fail(new ApiError(0, "Falta la finca activa (X-Farm-ID)", "http"));
+    throw fail(new ApiError(0, apiCopy.missingFarm, "http"));
   }
   const headers = buildApiHeaders({
     accessToken,
@@ -66,7 +67,7 @@ export async function apiRequest<T>(request: ApiRequest): Promise<T> {
   } catch (error) {
     if (error instanceof ApiError) throw error;
     if (timeout.timedOut()) {
-      throw fail(networkError("El API no respondió a tiempo", true));
+      throw fail(networkError(apiCopy.timedOut, true));
     }
     if (isAbortError(error)) {
       reportApiActivity({ state: "idle" });
@@ -100,7 +101,7 @@ async function readResponse<T>(
   try {
     return (await response.json()) as T;
   } catch {
-    throw fail(new ApiError(response.status, "La respuesta del API no es JSON", "http"));
+    throw fail(new ApiError(response.status, apiCopy.notJson, "http"));
   }
 }
 
@@ -118,9 +119,7 @@ function resolveIdempotencyKey(method: ApiMethod, request: ApiRequest): string |
   if (!WRITE_METHODS.has(method)) return undefined;
   if (request.idempotencyKey !== undefined) return request.idempotencyKey;
   if (request.requireIdempotency) {
-    throw new Error(
-      "Pasa la misma X-Idempotency-Key en cada reintento de esta escritura",
-    );
+    throw new Error(apiCopy.idempotencyRequired);
   }
   return undefined;
 }
@@ -133,11 +132,11 @@ function isPublicHealthRoute(path: string, target: "v1" | "root"): boolean {
 
 function resolveApiUrl(path: string, target: "v1" | "root"): string {
   if (/^[a-z][a-z\d+\-.]*:/i.test(path) || path.startsWith("//")) {
-    throw new Error("La ruta del API debe ser relativa");
+    throw new Error(apiCopy.relativePath);
   }
   const normalized = path.replace(/^\/+/, "");
   if (!normalized || normalized.split("/").includes("..")) {
-    throw new Error("La ruta del API no es válida");
+    throw new Error(apiCopy.invalidPath);
   }
   const base = target === "root" ? new URL(publicEnv.apiBaseUrl).origin : publicEnv.apiBaseUrl;
   return new URL(normalized, `${base}/`).toString();

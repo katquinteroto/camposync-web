@@ -25,6 +25,8 @@ import {
   readPaymentCreate,
   type InvoiceLineInput,
 } from "@/lib/inventory-form";
+import { inventoryCopy } from "@/lib/copy/inventory";
+import { shellCopy } from "@/lib/copy/shell";
 
 const emptyLine = (): InvoiceLineInput => ({
   productId: "",
@@ -36,10 +38,7 @@ const emptyLine = (): InvoiceLineInput => ({
 export function PurchasesSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        El contrato registra facturas y abonos, y no ofrece un listado. Aquí queda la factura o el
-        abono que acabas de enviar. El total sale de los ítems, en centavos.
-      </p>
+      <p className="text-sm">{inventoryCopy.elContratoRegistraFacturasYAbonos}</p>
       <InvoiceForm ready={ready} farmId={farmId} />
       <PaymentForm ready={ready} />
     </div>
@@ -60,7 +59,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -86,19 +85,19 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Factura de compra</h2>
-      <p className="text-sm">POST /inventory/invoices con una sola clave de idempotencia.</p>
-      <Field label="NIT del proveedor">
+      <h2 className="text-lg font-semibold">{inventoryCopy.facturaDeCompra}</h2>
+      <p className="text-sm">{inventoryCopy.postInventoryInvoicesConUnaSola}</p>
+      <Field label={inventoryCopy.nitDelProveedor}>
         <input value={supplierTaxId} onChange={(event) => setSupplierTaxId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Número de factura">
+      <Field label={inventoryCopy.numeroDeFactura}>
         <input value={invoiceNumber} onChange={(event) => setInvoiceNumber(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <div className="grid gap-2">
-        <p className="text-sm font-semibold">Ítems</p>
+        <p className="text-sm font-semibold">{inventoryCopy.items}</p>
         {items.map((item, index) => (
           <div key={index} className="grid gap-2 border-t border-stone-200 pt-2">
-            <Field label="Id del insumo">
+            <Field label={inventoryCopy.idDelInsumo}>
               <input
                 value={item.productId}
                 onChange={(event) => updateItem(index, { productId: event.target.value })}
@@ -106,7 +105,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Id de la bodega">
+            <Field label={inventoryCopy.idDeLaBodega}>
               <input
                 value={item.warehouseId}
                 onChange={(event) => updateItem(index, { warehouseId: event.target.value })}
@@ -114,7 +113,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Cantidad">
+            <Field label={inventoryCopy.cantidad}>
               <input
                 value={item.quantity}
                 onChange={(event) => updateItem(index, { quantity: event.target.value })}
@@ -123,7 +122,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Precio unitario">
+            <Field label={inventoryCopy.precioUnitario}>
               <input
                 value={item.unitPrice}
                 onChange={(event) => updateItem(index, { unitPrice: event.target.value })}
@@ -137,24 +136,18 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 type="button"
                 className={secondaryButtonClass}
                 onClick={() => setItems(items.filter((_, rowIndex) => rowIndex !== index))}
-              >
-                Quitar ítem
-              </button>
-            ) : null}
-          </div>
+              >{inventoryCopy.quitarItem}</button>) : null}</div>
         ))}
-        <button type="button" className={secondaryButtonClass} onClick={() => setItems([...items, emptyLine()])}>
-          Añadir ítem
-        </button>
+        <button type="button" className={secondaryButtonClass} onClick={() => setItems([...items, emptyLine()])}>{inventoryCopy.anadirItem}</button>
       </div>
-      <p role="status">{total ? `Total que se enviará: ${total}.` : "El total se calcula al completar los ítems."}</p>
+      <p role="status">{total ? `${inventoryCopy.totalQueSeEnviara}${total}.` : inventoryCopy.elTotalSeCalculaAlCompletar}</p>
       <button
         type="submit"
         disabled={!ready || create.isPending}
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar factura"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.registrarFactura}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -163,7 +156,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Factura ${created.invoice_number} registrada. Id ${created.id}. Saldo ${created.balance_due}. ${INVOICE_STATUS_LABELS[created.status]}. ${formatWhen(created.created_at)}.`
+            ? `${inventoryCopy.factura}${created.invoice_number}${inventoryCopy.registradaId}${created.id}${inventoryCopy.saldo}${created.balance_due}. ${INVOICE_STATUS_LABELS[created.status]}. ${formatWhen(created.created_at)}.`
             : null
         }
       />
@@ -174,9 +167,7 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
               {item.quantity} × {item.unit_price}. Subtotal {item.subtotal}. Existencia {item.stock_after}.
             </li>
           ))}
-        </ul>
-      ) : null}
-    </form>
+        </ul>) : null}</form>
   );
 
   function updateItem(index: number, patch: Partial<InvoiceLineInput>) {
@@ -199,7 +190,7 @@ function PaymentForm({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -213,15 +204,15 @@ function PaymentForm({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Abono</h2>
+      <h2 className="text-lg font-semibold">{inventoryCopy.abono}</h2>
       <p className="text-sm">POST /inventory/invoices/{"{invoice_id}"}/payments.</p>
-      <Field label="Id de la factura">
+      <Field label={inventoryCopy.idDeLaFactura}>
         <input value={invoiceId} onChange={(event) => setInvoiceId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Valor del abono">
+      <Field label={inventoryCopy.valorDelAbono}>
         <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Referencia, si aplica">
+      <Field label={inventoryCopy.referenciaSiAplica}>
         <input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -230,7 +221,7 @@ function PaymentForm({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar abono"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.registrarAbono}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -239,7 +230,7 @@ function PaymentForm({ ready }: { ready: boolean }) {
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Abono ${created.amount} registrado. Saldo ${created.balance_due}. ${INVOICE_STATUS_LABELS[created.status]}.`
+            ? `${inventoryCopy.abono2}${created.amount}${inventoryCopy.registradoSaldo}${created.balance_due}. ${INVOICE_STATUS_LABELS[created.status]}.`
             : null
         }
       />

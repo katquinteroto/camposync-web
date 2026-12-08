@@ -24,15 +24,13 @@ import {
   readProductCreate,
   readWarehouseCreate,
 } from "@/lib/inventory-form";
+import { inventoryCopy } from "@/lib/copy/inventory";
+import { shellCopy } from "@/lib/copy/shell";
 
 export function CatalogSection({ ready }: { ready: boolean }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        El contrato solo permite crear categorías, insumos y bodegas. No hay consulta de esos
-        catálogos. Las existencias y el kárdex sí se leen por bodega. Cada alta viaja con X-Farm-ID
-        y una X-Idempotency-Key estable.
-      </p>
+      <p className="text-sm">{inventoryCopy.elContratoSoloPermiteCrearCategorias}</p>
       <CategoryForm ready={ready} />
       <ProductForm ready={ready} />
       <WarehouseForm ready={ready} />
@@ -51,7 +49,7 @@ function CategoryForm({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -65,12 +63,12 @@ function CategoryForm({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Categoría</h2>
-      <p className="text-sm">POST /inventory/categories.</p>
-      <Field label="Nombre">
+      <h2 className="text-lg font-semibold">{inventoryCopy.categoria}</h2>
+      <p className="text-sm">{inventoryCopy.postInventoryCategories}</p>
+      <Field label={inventoryCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Descripción, si aplica">
+      <Field label={inventoryCopy.descripcionSiAplica}>
         <input value={description} onChange={(event) => setDescription(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -79,14 +77,14 @@ function CategoryForm({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear categoría"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.crearCategoria}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Categoría creada: ${created.name}. Id ${created.id}.` : null}
+        success={created ? `${inventoryCopy.categoriaCreada}${created.name}${inventoryCopy.id}${created.id}.` : null}
       />
     </form>
   );
@@ -107,7 +105,7 @@ function ProductForm({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -128,17 +126,15 @@ function ProductForm({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Insumo</h2>
-      <p className="text-sm">
-        POST /inventory/products. El periodo de retiro y el mínimo de stock quedan en el insumo.
-      </p>
-      <Field label="Id de la categoría">
+      <h2 className="text-lg font-semibold">{inventoryCopy.insumo}</h2>
+      <p className="text-sm">{inventoryCopy.postInventoryProductsElPeriodoDe}</p>
+      <Field label={inventoryCopy.idDeLaCategoria}>
         <input value={categoryId} onChange={(event) => setCategoryId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nombre">
+      <Field label={inventoryCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Unidad">
+      <Field label={inventoryCopy.unidad}>
         <select value={unit} onChange={(event) => setUnit(event.target.value as UnitOfMeasure)} className={inputClass}>
           {UNITS.map((code) => (
             <option key={code} value={code}>
@@ -147,13 +143,13 @@ function ProductForm({ ready }: { ready: boolean }) {
           ))}
         </select>
       </Field>
-      <Field label="Ingrediente activo, si aplica">
+      <Field label={inventoryCopy.ingredienteActivoSiAplica}>
         <input value={ingredient} onChange={(event) => setIngredient(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Días de retiro">
+      <Field label={inventoryCopy.diasDeRetiro}>
         <input value={withholdingDays} onChange={(event) => setWithholdingDays(event.target.value)} inputMode="numeric" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Mínimo de stock">
+      <Field label={inventoryCopy.minimoDeStock}>
         <input value={minStock} onChange={(event) => setMinStock(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -162,7 +158,7 @@ function ProductForm({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear insumo"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.crearInsumo}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -171,7 +167,7 @@ function ProductForm({ ready }: { ready: boolean }) {
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Insumo creado: ${created.name}. Id ${created.id}. Retiro ${created.withholding_period_days} días. Mínimo ${created.min_stock_threshold}.`
+            ? `${inventoryCopy.insumoCreado}${created.name}${inventoryCopy.id}${created.id}${inventoryCopy.retiro}${created.withholding_period_days}${inventoryCopy.diasMinimo}${created.min_stock_threshold}.`
             : null
         }
       />
@@ -190,7 +186,7 @@ function WarehouseForm({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -204,12 +200,12 @@ function WarehouseForm({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Bodega</h2>
-      <p className="text-sm">POST /inventory/warehouses, ligada a la finca de X-Farm-ID.</p>
-      <Field label="Nombre">
+      <h2 className="text-lg font-semibold">{inventoryCopy.bodega}</h2>
+      <p className="text-sm">{inventoryCopy.postInventoryWarehousesLigadaALa}</p>
+      <Field label={inventoryCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Ubicación, si aplica">
+      <Field label={inventoryCopy.ubicacionSiAplica}>
         <input value={location} onChange={(event) => setLocation(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -218,14 +214,14 @@ function WarehouseForm({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear bodega"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.crearBodega}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Bodega creada: ${created.name}. Id ${created.id}.` : null}
+        success={created ? `${inventoryCopy.bodegaCreada}${created.name}${inventoryCopy.id}${created.id}.` : null}
       />
     </form>
   );

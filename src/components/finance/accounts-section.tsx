@@ -25,16 +25,15 @@ import {
 import { readAccountCreate } from "@/lib/finance-form";
 import { formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { financeCopy } from "@/lib/copy/finance";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "finance-session";
 
 export function AccountsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Cuentas de caja o banco de la finca. El saldo no baja de cero y la moneda es un código de
-        tres letras.
-      </p>
+      <p className="text-sm">{financeCopy.cuentasDeCajaOBancoDe}</p>
       <AccountList ready={ready} farmId={farmId} />
       <AccountForm ready={ready} farmId={farmId} />
     </div>
@@ -56,8 +55,8 @@ function AccountList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /finance/accounts, de 20 en 20.</p>
+      <h2 className="text-lg font-semibold">{financeCopy.consulta}</h2>
+      <p className="text-sm">{financeCopy.getFinanceAccountsDe20En}</p>
       <button
         type="button"
         disabled={!ready || accounts.isFetching}
@@ -65,22 +64,22 @@ function AccountList({ ready, farmId }: { ready: boolean; farmId: string }) {
         onClick={() => void accounts.refetch()}
         className={secondaryButtonClass}
       >
-        {accounts.isFetching ? "Consultando…" : "Actualizar cuentas"}
+        {accounts.isFetching ? shellCopy.loading : financeCopy.actualizarCuentas}
       </button>
       <PagedResult
         ready={ready}
         sessionId={SESSION}
         query={accounts}
         count={rows.length}
-        one="cuenta"
-        many="cuentas"
-        emptyMessage="Esta finca no tiene cuentas."
+        one={financeCopy.cuenta}
+        many={financeCopy.cuentas}
+        emptyMessage={financeCopy.estaFincaNoTieneCuentas}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.name}</span>
-              {`. ${item.code}. ${ACCOUNT_KIND_LABELS[item.kind]}. ${item.currency}. Saldo ${item.balance}. ${item.active ? "Activa." : "Inactiva."} ${formatWhen(item.created_at)}. Id ${item.id}.`}
+              {`. ${item.code}. ${ACCOUNT_KIND_LABELS[item.kind]}. ${item.currency}${financeCopy.saldo}${item.balance}. ${item.active ? financeCopy.activa : financeCopy.inactiva} ${formatWhen(item.created_at)}${financeCopy.id}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -105,7 +104,7 @@ function AccountForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -123,15 +122,15 @@ function AccountForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Alta</h2>
-      <p className="text-sm">POST /finance/accounts. Si no se confirma, el reintento manual usa la misma clave.</p>
-      <Field label="Código">
+      <h2 className="text-lg font-semibold">{financeCopy.alta}</h2>
+      <p className="text-sm">{financeCopy.postFinanceAccountsSiNoSe}</p>
+      <Field label={financeCopy.codigo}>
         <input value={code} onChange={(event) => setCode(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nombre">
+      <Field label={financeCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Tipo">
+      <Field label={financeCopy.tipo}>
         <select value={kind} onChange={(event) => setKind(event.target.value as AccountKind)} className={inputClass}>
           {ACCOUNT_KINDS.map((item) => (
             <option key={item} value={item}>
@@ -140,30 +139,28 @@ function AccountForm({ ready, farmId }: { ready: boolean; farmId: string }) {
           ))}
         </select>
       </Field>
-      <Field label="Moneda">
+      <Field label={financeCopy.moneda}>
         <input value={currency} onChange={(event) => setCurrency(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Saldo inicial">
+      <Field label={financeCopy.saldoInicial}>
         <input value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />
-        Cuenta activa
-      </label>
+        <input type="checkbox" checked={active} onChange={(event) => setActive(event.target.checked)} />{financeCopy.cuentaActiva}</label>
       <button
         type="submit"
         disabled={!ready || create.isPending}
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear cuenta"}
+        {create.isPending ? shellCopy.sending : financeCopy.crearCuenta}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Cuenta creada: ${created.code}. Saldo ${created.balance}. Id ${created.id}.` : null}
+        success={created ? `${financeCopy.cuentaCreada}${created.code}${financeCopy.saldo}${created.balance}${financeCopy.id}${created.id}.` : null}
       />
     </form>
   );

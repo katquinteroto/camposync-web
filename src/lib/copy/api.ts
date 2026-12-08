@@ -1,0 +1,21 @@
+export const apiCopy = {
+  sessionInvalid: "La sesión no es válida",
+  forbiddenFarm: "No tienes permiso para esta finca",
+  conflict: "La operación entra en conflicto con el estado actual",
+  offline: "No hay conexión con el API",
+  unreadResponse: "No se pudo leer la respuesta del API.",
+  requestFailed: "El API no pudo completar la solicitud",
+  missingFarmHeader: "Falta la finca activa (X-Farm-ID)",
+  missingToken: "Falta el token",
+  missingTokenHeader: "Falta el token (Authorization)",
+  missingFarm: "Falta la finca activa (X-Farm-ID)",
+  timedOut: "El API no respondió a tiempo",
+  notJson: "La respuesta del API no es JSON",
+  idempotencyRequired: "Pasa la misma X-Idempotency-Key en cada reintento de esta escritura",
+  relativePath: "La ruta del API debe ser relativa",
+  invalidPath: "La ruta del API no es válida",
+  rolesContract: "La respuesta de /governance/roles no coincide con el contrato",
+  healthStatus: (status: string, postgres: string, redis: string) =>
+    `Estado ${status}. Postgres ${postgres}. Redis ${redis}.`,
+  unknownService: "desconocido",
+} as const;

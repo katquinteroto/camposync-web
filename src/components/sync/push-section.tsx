@@ -15,6 +15,8 @@ import { isApiError, describeApiError } from "@/lib/api/errors";
 import { PUSH_STATUS_LABELS, SYNC_ACTIONS, SYNC_ACTION_LABELS, pushSync } from "@/lib/api/sync";
 import { readSyncPush } from "@/lib/sync-form";
 import { formatWhen } from "@/lib/format";
+import { syncCopy } from "@/lib/copy/sync";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "sync-session";
 
@@ -35,7 +37,7 @@ export function PushSection({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (push.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -57,30 +59,26 @@ export function PushSection({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Enviar</h2>
-      <p className="text-sm">
-        POST /sync/push. El contrato no declara la clave de idempotencia: el botón queda bloqueado
-        mientras el envío está en curso y un reintento manual usa la misma clave. La respuesta dice
-        cuántos conflictos hubo. Este formulario manda un cambio, o ninguno si dejas el cambio en blanco.
-      </p>
-      <Field label="Dispositivo">
+      <h2 className="text-lg font-semibold">{syncCopy.enviar}</h2>
+      <p className="text-sm">{syncCopy.postSyncPushElContratoNo}</p>
+      <Field label={syncCopy.dispositivo}>
         <input value={deviceId} onChange={(event) => setDeviceId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Cursor del dispositivo">
+      <Field label={syncCopy.cursorDelDispositivo}>
         <input
           value={cursor}
           onChange={(event) => setCursor(event.target.value)}
           autoComplete="off"
-          placeholder="2026-01-01T00:00:00Z"
+          placeholder={syncCopy.n20260101t000000z}
           className={inputClass}
         />
       </Field>
-      <Field label="Entidad, si envías un cambio">
+      <Field label={syncCopy.entidadSiEnviasUnCambio}>
         <input value={entityName} onChange={(event) => setEntityName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Acción">
+      <Field label={syncCopy.accion}>
         <select value={action} onChange={(event) => setAction(event.target.value)} className={inputClass}>
-          <option value="">Sin cambio</option>
+          <option value="">{syncCopy.sinCambio}</option>
           {SYNC_ACTIONS.map((item) => (
             <option key={item} value={item}>
               {SYNC_ACTION_LABELS[item]}
@@ -88,18 +86,18 @@ export function PushSection({ ready }: { ready: boolean }) {
           ))}
         </select>
       </Field>
-      <Field label="Id de cliente">
+      <Field label={syncCopy.idDeCliente}>
         <input value={clientId} onChange={(event) => setClientId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Carga JSON">
+      <Field label={syncCopy.cargaJson}>
         <textarea value={payload} onChange={(event) => setPayload(event.target.value)} rows={4} className={inputClass} />
       </Field>
-      <Field label="Fecha del cambio">
+      <Field label={syncCopy.fechaDelCambio}>
         <input
           value={clientTimestamp}
           onChange={(event) => setClientTimestamp(event.target.value)}
           autoComplete="off"
-          placeholder="2026-01-01T00:00:00Z"
+          placeholder={syncCopy.n20260101t000000z}
           className={inputClass}
         />
       </Field>
@@ -109,7 +107,7 @@ export function PushSection({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {push.isPending ? "Enviando…" : "Enviar lote"}
+        {push.isPending ? shellCopy.sending : syncCopy.enviarLote}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -118,26 +116,24 @@ export function PushSection({ ready }: { ready: boolean }) {
         error={doubt ? null : push.isError ? push.error : null}
         success={
           sent
-            ? `Envío ${PUSH_STATUS_LABELS[sent.status]}. Procesados ${sent.processed_count}. Conflictos ${sent.conflicts_count}. Corte ${formatWhen(sent.server_timestamp)}.`
+            ? `${syncCopy.envio}${PUSH_STATUS_LABELS[sent.status]}${syncCopy.procesados}${sent.processed_count}${syncCopy.conflictos}${sent.conflicts_count}${syncCopy.corte}${formatWhen(sent.server_timestamp)}.`
             : null
         }
       />
       {doubt ? (
         <p className="text-sm text-red-800" role="alert">
           {describeApiError(push.error)} {doubt}
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
 function pushDoubt(error: unknown): string | null {
   if (!isApiError(error)) return null;
   if (error.status === 503) {
-    return "El lote puede haber quedado guardado. El contrato no confirma si la cola lo recibió.";
+    return syncCopy.elLotePuedeHaberQuedadoGuardado;
   }
   if (error.kind === "network") {
-    return "No se pudo confirmar si el lote llegó. Un reintento puede repetirlo, porque esta ruta no lee la clave.";
+    return syncCopy.noSePudoConfirmarSiEl;
   }
   return null;
 }

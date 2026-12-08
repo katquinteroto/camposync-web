@@ -14,6 +14,8 @@ import {
 import { INVENTORY_PAGE_SIZE, UNIT_LABELS, readStock } from "@/lib/api/inventory";
 import { readWarehouseId } from "@/lib/inventory-form";
 import { slowReadOptions } from "@/providers/query-provider";
+import { inventoryCopy } from "@/lib/copy/inventory";
+import { shellCopy } from "@/lib/copy/shell";
 
 export function StockSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   const [draft, setDraft] = useState("");
@@ -50,13 +52,13 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Existencias</h2>
+      <h2 className="text-lg font-semibold">{inventoryCopy.existencias}</h2>
       <p className="text-sm">
         GET /inventory/stock/{"{warehouse_id}"}, de 20 en 20, para la finca de X-Farm-ID. Incluye
         unidad, retiro, mínimo y si está por debajo.
       </p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la bodega">
+        <Field label={inventoryCopy.idDeLaBodega}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
         <button
@@ -64,9 +66,7 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
           disabled={!ready}
           aria-describedby={ready ? undefined : "inventory-session"}
           className={secondaryButtonClass}
-        >
-          Consultar existencias
-        </button>
+        >{inventoryCopy.consultarExistencias}</button>
         <FormError message={formError} />
       </form>
       {warehouseId ? (
@@ -74,12 +74,12 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
           enabled={ready}
           query={stock}
           empty={stock.isSuccess && rows.length === 0}
-          emptyMessage="Esta bodega no tiene existencias."
+          emptyMessage={inventoryCopy.estaBodegaNoTieneExistencias}
         >
           <p role="status">
             {stock.isFetchingNextPage
-              ? "Cargando más existencias."
-              : `Mostrando ${rows.length} existencias.`}
+              ? inventoryCopy.cargandoMasExistencias
+              : `${inventoryCopy.mostrando}${rows.length}${inventoryCopy.existencias2}`}
           </p>
           <ul className="grid gap-2">
             {rows.map((item) => (
@@ -88,10 +88,10 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
                 {". "}
                 {item.quantity} {UNIT_LABELS[item.unit_of_measure]}. Costo promedio{" "}
                 {item.weighted_average_cost}. Mínimo {item.min_stock_threshold}.{" "}
-                {item.below_min_stock ? "Por debajo del mínimo." : "En el mínimo o por encima."}{" "}
+                {item.below_min_stock ? inventoryCopy.porDebajoDelMinimo : inventoryCopy.enElMinimoOPorEncima}{" "}
                 {item.withholding_period_days === 0
-                  ? "Sin periodo de retiro."
-                  : `Retiro ${item.withholding_period_days} días.`}
+                  ? inventoryCopy.sinPeriodoDeRetiro
+                  : `${inventoryCopy.retiro2}${item.withholding_period_days}${inventoryCopy.dias}`}
               </li>
             ))}
           </ul>
@@ -103,12 +103,10 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
               onClick={() => void stock.fetchNextPage()}
               className={secondaryButtonClass}
             >
-              {stock.isFetchingNextPage ? "Cargando…" : "Cargar más"}
-            </button>
-          ) : null}
-        </QueryState>
+              {stock.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
+            </button>) : null}</QueryState>
       ) : (
-        <p role="status">Escribe el UUID de la bodega para consultar existencias.</p>
+        <p role="status">{inventoryCopy.escribeElUuidDeLaBodega2}</p>
       )}
     </section>
   );

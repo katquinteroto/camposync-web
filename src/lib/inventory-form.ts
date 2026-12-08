@@ -1,6 +1,7 @@
+import { fieldLabel, validation } from "@/lib/copy/validation";
+import { requireText, requireUuid } from "@/lib/fields";
 import {
   UNITS,
-  isUuid,
   type InvoiceCreateBody,
   type InvoiceItemBody,
   type OutflowCreateBody,
@@ -28,10 +29,10 @@ export type OutflowLineInput = {
 
 export function readCategoryCreate(name: string, description: string): CategoryCreateBody {
   const body: CategoryCreateBody = {
-    name: requireText(name, "Escribe el nombre de la categoría", 120),
+    name: requireText(name, fieldLabel.categoryName, 120),
   };
   const detail = description.trim();
-  if (detail) body.description = requireText(detail, "Escribe la descripción", 500);
+  if (detail) body.description = requireText(detail, fieldLabel.description, 500);
   return body;
 }
 
@@ -45,22 +46,22 @@ export function readProductCreate(input: {
 }): ProductCreateBody {
   const ingredient = input.ingredient.trim();
   const body: ProductCreateBody = {
-    category_id: requireUuid(input.categoryId, "La categoría"),
-    name: requireText(input.name, "Escribe el nombre del insumo", 200),
+    category_id: requireUuid(input.categoryId, fieldLabel.category),
+    name: requireText(input.name, fieldLabel.productName, 200),
     unit_of_measure: requireUnit(input.unit),
     withholding_period_days: requireDays(input.withholdingDays),
-    min_stock_threshold: requireAmount(input.minStock.trim() || "0", 4, "El mínimo de stock", true),
+    min_stock_threshold: requireAmount(input.minStock.trim() || "0", 4, fieldLabel.minStock, true),
   };
-  if (ingredient) body.active_ingredient = requireText(ingredient, "Escribe el ingrediente", 200);
+  if (ingredient) body.active_ingredient = requireText(ingredient, fieldLabel.ingredient, 200);
   return body;
 }
 
 export function readWarehouseCreate(name: string, location: string): WarehouseCreateBody {
   const body: WarehouseCreateBody = {
-    name: requireText(name, "Escribe el nombre de la bodega", 200),
+    name: requireText(name, fieldLabel.warehouseName, 200),
   };
   const detail = location.trim();
-  if (detail) body.location_description = requireText(detail, "Escribe la ubicación", 500);
+  if (detail) body.location_description = requireText(detail, fieldLabel.warehouseLocation, 500);
   return body;
 }
 
@@ -69,11 +70,11 @@ export function readInvoiceCreate(input: {
   invoiceNumber: string;
   items: InvoiceLineInput[];
 }): InvoiceCreateBody {
-  if (input.items.length === 0) throw new Error("La factura necesita al menos un ítem");
+  if (input.items.length === 0) throw new Error(validation.invoiceNeedsItem);
   const items = input.items.map(readInvoiceItem);
   return {
-    supplier_tax_id: requireText(input.supplierTaxId, "Escribe el NIT del proveedor", 32),
-    invoice_number: requireText(input.invoiceNumber, "Escribe el número de factura", 64),
+    supplier_tax_id: requireText(input.supplierTaxId, fieldLabel.supplierTaxId, 32),
+    invoice_number: requireText(input.invoiceNumber, fieldLabel.invoiceNumber, 64),
     total_amount: formatScaled(items.reduce((sum, item) => sum + item.cents, BigInt(0)), 2),
     items: items.map((item) => item.body),
   };
@@ -96,10 +97,10 @@ export function readPaymentCreate(input: {
 }): { invoiceId: string; body: PaymentCreateBody } {
   const reference = input.reference.trim();
   return {
-    invoiceId: requireUuid(input.invoiceId, "La factura"),
+    invoiceId: requireUuid(input.invoiceId, fieldLabel.invoice),
     body: {
-      amount: requireAmount(input.amount, 2, "El abono", false),
-      reference: reference ? requireText(reference, "Escribe la referencia", 64) : undefined,
+      amount: requireAmount(input.amount, 2, fieldLabel.payment, false),
+      reference: reference ? requireText(reference, fieldLabel.paymentReference, 64) : undefined,
     },
   };
 }
@@ -111,43 +112,43 @@ export function readOutflowCreate(input: {
   reason: string;
   lines: OutflowLineInput[];
 }): OutflowCreateBody {
-  if (input.lines.length === 0) throw new Error("El egreso necesita al menos una línea");
+  if (input.lines.length === 0) throw new Error(validation.outflowNeedsLine);
   const reason = input.reason.trim();
   if (input.allowNegative && !reason) {
-    throw new Error("El egreso con inventario negativo requiere un motivo");
+    throw new Error(validation.negativeNeedsReason);
   }
   const reference = input.referenceId.trim();
   return {
-    warehouse_id: requireUuid(input.warehouseId, "La bodega"),
-    reference_id: reference ? requireUuid(reference, "La referencia") : undefined,
+    warehouse_id: requireUuid(input.warehouseId, fieldLabel.warehouse),
+    reference_id: reference ? requireUuid(reference, fieldLabel.reference) : undefined,
     allow_deferred_negative: input.allowNegative,
-    reason: reason ? requireText(reason, "Escribe el motivo", 500) : undefined,
+    reason: reason ? requireText(reason, fieldLabel.reason, 500) : undefined,
     lines: input.lines.map(readOutflowLine),
   };
 }
 
 export function readWarehouseId(value: string): string {
-  return requireUuid(value, "La bodega");
+  return requireUuid(value, fieldLabel.warehouse);
 }
 
 export function readOptionalProductId(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  return requireUuid(trimmed, "El insumo");
+  return requireUuid(trimmed, fieldLabel.product);
 }
 
 function readInvoiceItem(input: InvoiceLineInput): { body: InvoiceItemBody; cents: bigint } {
-  const quantity = requireAmount(input.quantity, 4, "La cantidad", false);
-  const unitPrice = requireAmount(input.unitPrice, 4, "El precio", true);
+  const quantity = requireAmount(input.quantity, 4, fieldLabel.quantity, false);
+  const unitPrice = requireAmount(input.unitPrice, 4, fieldLabel.price, true);
   const cents = subtotalCents(quantity, unitPrice);
   if (toScaled(unitPrice, 4) > BigInt(0) && cents <= BigInt(0)) {
-    throw new Error("El subtotal del ítem se redondea a cero");
+    throw new Error(validation.itemRoundsToZero);
   }
   return {
     cents,
     body: {
-      product_id: requireUuid(input.productId, "El insumo"),
-      warehouse_id: requireUuid(input.warehouseId, "La bodega"),
+      product_id: requireUuid(input.productId, fieldLabel.product),
+      warehouse_id: requireUuid(input.warehouseId, fieldLabel.warehouse),
       quantity,
       unit_price: unitPrice,
     },
@@ -156,46 +157,33 @@ function readInvoiceItem(input: InvoiceLineInput): { body: InvoiceItemBody; cent
 
 function readOutflowLine(input: OutflowLineInput): OutflowLineBody {
   return {
-    product_id: requireUuid(input.productId, "El insumo"),
-    quantity: requireAmount(input.quantity, 4, "La cantidad", false),
+    product_id: requireUuid(input.productId, fieldLabel.product),
+    quantity: requireAmount(input.quantity, 4, fieldLabel.quantity, false),
   };
-}
-
-function requireText(value: string, emptyMessage: string, max: number): string {
-  const trimmed = value.trim();
-  if (!trimmed) throw new Error(emptyMessage);
-  if (trimmed.length > max) throw new Error("El texto es demasiado largo");
-  return trimmed;
-}
-
-function requireUuid(value: string, label: string): string {
-  const trimmed = value.trim();
-  if (!isUuid(trimmed)) throw new Error(`${label} debe ser un UUID`);
-  return trimmed.toLowerCase();
 }
 
 function requireUnit(value: string): UnitOfMeasure {
   if ((UNITS as readonly string[]).includes(value)) return value as UnitOfMeasure;
-  throw new Error("Elige la unidad");
+  throw new Error(validation.chooseUnit);
 }
 
 function requireDays(value: string): number {
   const trimmed = value.trim() || "0";
-  if (!/^\d+$/.test(trimmed)) throw new Error("Los días de retiro deben ser un entero");
+  if (!/^\d+$/.test(trimmed)) throw new Error(validation.withdrawalDaysInteger);
   const days = Number(trimmed);
-  if (!Number.isSafeInteger(days)) throw new Error("Los días de retiro no son válidos");
+  if (!Number.isSafeInteger(days)) throw new Error(validation.withdrawalDaysInvalid);
   return days;
 }
 
 function requireAmount(value: string, scale: number, label: string, allowZero: boolean): string {
   const trimmed = value.trim();
-  if (!AMOUNT.test(trimmed)) throw new Error(`${label} debe ser un número`);
+  if (!AMOUNT.test(trimmed)) throw new Error(validation.number(label));
   const [whole, fraction = ""] = trimmed.split(".");
-  if (fraction.length > scale) throw new Error(`${label} excede la escala permitida`);
+  if (fraction.length > scale) throw new Error(validation.scale(label));
   const zero = /^0+$/.test(whole) && /^0*$/.test(fraction);
-  if (zero && !allowZero) throw new Error(`${label} debe ser mayor que cero`);
+  if (zero && !allowZero) throw new Error(validation.positive(label));
   if (!zero && toScaled(`${whole}.${fraction}`, scale) <= BigInt(0)) {
-    throw new Error(`${label} se redondea a cero`);
+    throw new Error(validation.roundsToZero(label));
   }
   return `${whole}.${fraction.padEnd(scale, "0")}`;
 }

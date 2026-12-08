@@ -10,10 +10,12 @@ import {
   secondaryButtonClass,
 } from "@/components/api-state";
 import { nextOffset, PagedResult } from "@/components/paged-result";
-import { isUuid } from "@/lib/api/inventory";
+import { isUuid } from "@/lib/fields";
 import { DIRECTION_LABELS, FINANCE_PAGE_SIZE, readMovements } from "@/lib/api/finance";
 import { formatDate, formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { financeCopy } from "@/lib/copy/finance";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "finance-session";
 
@@ -42,7 +44,7 @@ export function MovementsSection({ ready, farmId }: { ready: boolean; farmId: st
     event.preventDefault();
     if (!ready || movements.isFetching) return;
     if (!isUuid(draft)) {
-      setFormError("La cuenta debe ser un UUID");
+      setFormError(financeCopy.laCuentaDebeSerUnUuid);
       return;
     }
     const next = draft.trim().toLowerCase();
@@ -53,13 +55,13 @@ export function MovementsSection({ ready, farmId }: { ready: boolean; farmId: st
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Movimientos</h2>
+      <h2 className="text-lg font-semibold">{financeCopy.movimientos}</h2>
       <p className="text-sm">
         GET /finance/accounts/{"{account_id}"}/movements, de 20 en 20. Cada línea deja el saldo
         posterior de una transferencia o un desembolso.
       </p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la cuenta">
+        <Field label={financeCopy.idDeLaCuenta}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
         <button
@@ -68,7 +70,7 @@ export function MovementsSection({ ready, farmId }: { ready: boolean; farmId: st
           aria-describedby={ready ? undefined : SESSION}
           className={secondaryButtonClass}
         >
-          {movements.isFetching ? "Consultando…" : "Consultar movimientos"}
+          {movements.isFetching ? shellCopy.loading : financeCopy.consultarMovimientos}
         </button>
         <FormError message={formError} />
       </form>
@@ -78,9 +80,9 @@ export function MovementsSection({ ready, farmId }: { ready: boolean; farmId: st
           sessionId={SESSION}
           query={movements}
           count={rows.length}
-          one="movimiento"
-          many="movimientos"
-          emptyMessage="Esta cuenta no tiene movimientos."
+          one={financeCopy.movimiento}
+          many={financeCopy.movimientos2}
+          emptyMessage={financeCopy.estaCuentaNoTieneMovimientos}
         >
           <ul className="grid gap-2">
             {rows.map((item) => (
@@ -92,7 +94,7 @@ export function MovementsSection({ ready, farmId }: { ready: boolean; farmId: st
           </ul>
         </PagedResult>
       ) : (
-        <p role="status">Escribe el UUID de la cuenta para ver sus movimientos.</p>
+        <p role="status">{financeCopy.escribeElUuidDeLaCuenta}</p>
       )}
     </section>
   );

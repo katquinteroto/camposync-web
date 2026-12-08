@@ -16,6 +16,8 @@ import {
 } from "@/lib/api/intelligence";
 import { formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { intelligenceCopy } from "@/lib/copy/intelligence";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "intelligence-session";
 
@@ -34,11 +36,8 @@ export function AlertsSection({ ready, farmId }: { ready: boolean; farmId: strin
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Alertas</h2>
-      <p className="text-sm">
-        GET /intelligence/alerts, de 20 en 20. Cada alerta trae el resumen, la evidencia y la acción
-        recomendada. No hay marcado de lectura.
-      </p>
+      <h2 className="text-lg font-semibold">{intelligenceCopy.alertas}</h2>
+      <p className="text-sm">{intelligenceCopy.getIntelligenceAlertsDe20En}</p>
       <button
         type="button"
         disabled={!ready || alerts.isFetching}
@@ -46,18 +45,18 @@ export function AlertsSection({ ready, farmId }: { ready: boolean; farmId: strin
         onClick={() => void alerts.refetch()}
         className={secondaryButtonClass}
       >
-        {alerts.isFetching ? "Consultando…" : "Actualizar alertas"}
+        {alerts.isFetching ? shellCopy.loading : intelligenceCopy.actualizarAlertas}
       </button>
       <QueryState
         enabled={ready}
         query={alerts}
         empty={alerts.isSuccess && rows.length === 0}
-        emptyMessage="Esta finca no tiene alertas."
+        emptyMessage={intelligenceCopy.estaFincaNoTieneAlertas}
       >
         <p role="status">
           {alerts.isFetching && !alerts.isLoading
-            ? "Consultando…"
-            : `Mostrando ${rows.length} ${rows.length === 1 ? "alerta" : "alertas"}.`}
+            ? shellCopy.loading
+            : `${intelligenceCopy.mostrando}${rows.length} ${rows.length === 1 ? "alerta" : "alertas"}.`}
         </p>
         <ul className="grid gap-3">
           {rows.map((item) => {
@@ -68,9 +67,9 @@ export function AlertsSection({ ready, farmId }: { ready: boolean; farmId: strin
                   <span className="font-semibold">{RULE_LABELS[item.rule_code]}</span>
                   {`. ${SEVERITY_LABELS[item.severity]}. ${CONFIDENCE_LABELS[item.confidence_mode]}. ${formatWhen(item.created_at)}.`}
                 </p>
-                <p>Motivo: {item.evidence_summary || "Sin resumen."}</p>
-                <p>Acción sugerida: {item.recommended_action || "Sin acción."}</p>
-                <p>{evidence === "{}" ? "Sin evidencia adicional." : `Evidencia ${evidence}.`}</p>
+                <p>Motivo: {item.evidence_summary || intelligenceCopy.sinResumen}</p>
+                <p>Acción sugerida: {item.recommended_action || intelligenceCopy.sinAccion}</p>
+                <p>{evidence === "{}" ? intelligenceCopy.sinEvidenciaAdicional : `${intelligenceCopy.evidencia}${evidence}.`}</p>
               </li>
             );
           })}
@@ -83,10 +82,8 @@ export function AlertsSection({ ready, farmId }: { ready: boolean; farmId: strin
             onClick={() => void alerts.fetchNextPage()}
             className={secondaryButtonClass}
           >
-            {alerts.isFetching ? "Cargando…" : "Cargar más"}
-          </button>
-        ) : null}
-      </QueryState>
+            {alerts.isFetching ? shellCopy.loadingMore : shellCopy.loadMore}
+          </button>) : null}</QueryState>
     </section>
   );
 }

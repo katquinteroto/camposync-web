@@ -14,9 +14,12 @@ import {
   secondaryButtonClass,
 } from "@/components/api-state";
 import { useWrite } from "@/components/use-write";
-import { createFarm, isUuid, readFarm } from "@/lib/api/governance";
+import { createFarm, readFarm } from "@/lib/api/governance";
+import { isUuid } from "@/lib/fields";
 import { formatWhen } from "@/lib/format";
 import { readFarmCreate, type FarmCreateInput } from "@/lib/governance-form";
+import { governanceCopy } from "@/lib/copy/governance";
+import { shellCopy } from "@/lib/copy/shell";
 
 export function FarmsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   const [lookupId, setLookupId] = useState<string | null>(null);
@@ -62,7 +65,7 @@ function FarmLookup({
     if (!ready) return;
     const next = (draft.trim() || farmId).trim();
     if (!isUuid(next)) {
-      setFormError("El id de la finca debe ser un UUID");
+      setFormError(governanceCopy.elIdDeLaFincaDebe);
       return;
     }
     setFormError(null);
@@ -73,17 +76,17 @@ function FarmLookup({
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Finca activa</h2>
+      <h2 className="text-lg font-semibold">{governanceCopy.fincaActiva}</h2>
       <p className="text-sm">
         GET /governance/farms/{"{farm_id}"} usa el encabezado X-Farm-ID de la sesión. La ruta tiene
         que ser esa misma finca.
       </p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la finca">
+        <Field label={governanceCopy.idDeLaFinca}>
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            placeholder={isUuid(farmId) ? farmId : "UUID de la finca activa"}
+            placeholder={isUuid(farmId) ? farmId : governanceCopy.uuidDeLaFincaActiva}
             autoComplete="off"
             className={inputClass}
           />
@@ -93,21 +96,18 @@ function FarmLookup({
           disabled={!ready}
           aria-describedby={ready ? undefined : "governance-session"}
           className={secondaryButtonClass}
-        >
-          Consultar finca
-        </button>
+        >{governanceCopy.consultarFinca}</button>
         <FormError message={formError} />
       </form>
       {requestedId === null ? (
         <p role="status">
           {ready
-            ? "La finca activa no es un UUID, así que esta consulta no aplica."
-            : "Falta el token o la finca activa."}
+            ? governanceCopy.laFincaActivaNoEsUn
+            : shellCopy.missingSession}
         </p>
       ) : (
         <QueryState enabled={ready} query={query} empty={false} emptyMessage="">
-          {query.data ? <FarmCard farm={query.data} /> : null}
-        </QueryState>
+          {query.data ? <FarmCard farm={query.data} />: null}</QueryState>
       )}
     </section>
   );
@@ -120,29 +120,29 @@ function FarmCard({ farm }: { farm: Awaited<ReturnType<typeof readFarm>> }) {
     <p role="status">{farm.name}.</p>
     <dl className="grid gap-1 text-sm">
       <div>
-        <dt className="font-semibold">Nombre</dt>
+        <dt className="font-semibold">{governanceCopy.nombre}</dt>
         <dd>{farm.name}</dd>
       </div>
       <div>
-        <dt className="font-semibold">Id</dt>
+        <dt className="font-semibold">{governanceCopy.id}</dt>
         <dd className="break-all">{farm.id}</dd>
       </div>
       <div>
-        <dt className="font-semibold">Organización</dt>
+        <dt className="font-semibold">{governanceCopy.organizacion}</dt>
         <dd className="break-all">{farm.organization_id}</dd>
       </div>
       <div>
-        <dt className="font-semibold">Hectáreas</dt>
+        <dt className="font-semibold">{governanceCopy.hectareas}</dt>
         <dd>{farm.hectares_total}</dd>
       </div>
       <div>
-        <dt className="font-semibold">Ubicación</dt>
+        <dt className="font-semibold">{governanceCopy.ubicacion}</dt>
         <dd>
           Longitud {longitude}. Latitud {latitude}.
         </dd>
       </div>
       <div>
-        <dt className="font-semibold">Creada</dt>
+        <dt className="font-semibold">{governanceCopy.creada}</dt>
         <dd>{formatWhen(farm.created_at)}</dd>
       </div>
     </dl>
@@ -169,7 +169,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -189,12 +189,9 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Crear finca</h2>
-      <p className="text-sm">
-        POST /governance/farms viaja con X-Farm-ID y una X-Idempotency-Key estable. El id nuevo no
-        reemplaza el token.
-      </p>
-      <Field label="Nombre">
+      <h2 className="text-lg font-semibold">{governanceCopy.crearFinca}</h2>
+      <p className="text-sm">{governanceCopy.postGovernanceFarmsViajaConX}</p>
+      <Field label={governanceCopy.nombre}>
         <input
           value={form.name}
           onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -202,7 +199,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           className={inputClass}
         />
       </Field>
-      <Field label="Hectáreas">
+      <Field label={governanceCopy.hectareas}>
         <input
           value={form.hectares}
           onChange={(event) => setForm({ ...form, hectares: event.target.value })}
@@ -211,7 +208,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           className={inputClass}
         />
       </Field>
-      <Field label="Longitud">
+      <Field label={governanceCopy.longitud}>
         <input
           value={form.longitude}
           onChange={(event) => setForm({ ...form, longitude: event.target.value })}
@@ -220,7 +217,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           className={inputClass}
         />
       </Field>
-      <Field label="Latitud">
+      <Field label={governanceCopy.latitud}>
         <input
           value={form.latitude}
           onChange={(event) => setForm({ ...form, latitude: event.target.value })}
@@ -230,29 +227,25 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         />
       </Field>
       <fieldset className="grid gap-2">
-        <legend className="text-sm font-semibold">Organización</legend>
+        <legend className="text-sm font-semibold">{governanceCopy.organizacion}</legend>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="radio"
             name="organization-mode"
             checked={form.organizationMode === "nueva"}
             onChange={() => setForm({ ...form, organizationMode: "nueva" })}
-          />
-          Nueva, con nombre y NIT
-        </label>
+          />{governanceCopy.nuevaConNombreYNit}</label>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="radio"
             name="organization-mode"
             checked={form.organizationMode === "existente"}
             onChange={() => setForm({ ...form, organizationMode: "existente" })}
-          />
-          Existente, por UUID
-        </label>
+          />{governanceCopy.existentePorUuid}</label>
       </fieldset>
       {form.organizationMode === "nueva" ? (
         <>
-          <Field label="Nombre de la organización">
+          <Field label={governanceCopy.nombreDeLaOrganizacion}>
             <input
               value={form.organizationName}
               onChange={(event) => setForm({ ...form, organizationName: event.target.value })}
@@ -260,7 +253,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
               className={inputClass}
             />
           </Field>
-          <Field label="NIT">
+          <Field label={governanceCopy.nit}>
             <input
               value={form.taxId}
               onChange={(event) => setForm({ ...form, taxId: event.target.value })}
@@ -270,7 +263,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           </Field>
         </>
       ) : (
-        <Field label="Id de la organización">
+        <Field label={governanceCopy.idDeLaOrganizacion}>
           <input
             value={form.organizationId}
             onChange={(event) => setForm({ ...form, organizationId: event.target.value })}
@@ -285,7 +278,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : "governance-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear finca"}
+        {create.isPending ? shellCopy.sending : governanceCopy.crearFinca}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -294,7 +287,7 @@ function FarmCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Finca creada: ${created.name}. Id ${created.id}.`
+            ? `${governanceCopy.fincaCreada}${created.name}${governanceCopy.id2}${created.id}.`
             : null
         }
       />
