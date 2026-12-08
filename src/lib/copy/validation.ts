@@ -44,6 +44,11 @@ export const validation = {
   permissionShape: "El permiso no tiene el formato del contrato",
   equalSplit: (shares: string) => `Reparto igual: ${shares}.`,
   formReview: "Revisa el formulario",
+  username: "El usuario no es válido",
+  passwordLength: "La contraseña debe tener entre 4 y 72 caracteres",
+  passwordBytes: "La contraseña no puede superar 72 bytes",
+  email: "El correo no es válido",
+  fullNameRequired: "Escribe el nombre completo",
   noDate: "Sin fecha",
   yes: "Sí",
   no: "No",
@@ -132,4 +137,5 @@ export const fieldLabel = {
   payment: "El abono",
   price: "El precio",
   taskStatus: "El estado no es válido",
+  loginFarm: "La finca",
 } as const;

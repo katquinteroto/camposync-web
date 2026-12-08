@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { authCopy } from "@/lib/copy/auth";
 import { shellCopy } from "@/lib/copy/shell";
 
 const MODULES = [
@@ -12,6 +13,11 @@ const MODULES = [
   { href: "/finance", label: shellCopy.finance },
   { href: "/sync", label: shellCopy.sync },
   { href: "/intelligence", label: shellCopy.intelligence },
+] as const;
+
+const ACCESS = [
+  { href: "/login", label: authCopy.loginTitle },
+  { href: "/register", label: authCopy.registerTitle },
 ] as const;
 
 export function Navigation() {
@@ -44,6 +50,23 @@ export function Navigation() {
             </li>
           );
         })}
+      </ul>
+      <ul className="border-t border-cs-text-primary/15">
+        {ACCESS.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              prefetch={false}
+              scroll={false}
+              aria-current={pathname === item.href ? "page" : undefined}
+              className={`block px-3 py-3 text-base ${
+                pathname === item.href ? "bg-cs-accent text-cs-text-primary" : "text-cs-text-primary"
+              }`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );
