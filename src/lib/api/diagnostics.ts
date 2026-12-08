@@ -1,3 +1,4 @@
+import { apiCopy } from "@/lib/copy/api";
 import { apiRequest } from "./client";
 import { ApiError } from "./errors";
 
@@ -53,7 +54,7 @@ export async function readRoles(signal?: AbortSignal): Promise<RolesReport> {
     signal,
   });
   if (!isRolesOverview(body)) {
-    throw new Error("La respuesta de /governance/roles no coincide con el contrato");
+    throw new Error(apiCopy.rolesContract);
   }
   return { catalog: body.catalog.length, assignments: body.assignments.length };
 }

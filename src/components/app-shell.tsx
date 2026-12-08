@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 import { readApiActivity, subscribeApiActivity, type ApiActivity } from "@/lib/api/status";
+import { shellCopy } from "@/lib/copy/shell";
 import { Navigation } from "./navigation";
 import { SessionControls } from "./session-controls";
 
@@ -52,10 +53,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 function ConnectionNotice({ online }: { online: boolean | null }) {
   const message =
     online === null
-      ? "Comprobando la conexión."
+      ? shellCopy.checkingConnection
       : online
-        ? "Con conexión. Los módulos se piden al abrirlos."
-        : "Sin conexión. El menú sigue disponible. Los datos esperan a la red.";
+        ? shellCopy.online
+        : shellCopy.offline;
 
   return (
     <p role="status" className="rounded-lg border border-stone-300 bg-white px-3 py-3 text-sm">
@@ -78,9 +79,9 @@ function ApiNotice({ activity }: { activity: ApiActivity }) {
 }
 
 function describeActivity(activity: ApiActivity): string {
-  if (activity.state === "idle") return "API: sin consultas en esta pantalla.";
-  if (activity.state === "pending") return "API: consultando…";
-  if (activity.state === "ok") return `API: respondió ${activity.status}.`;
+  if (activity.state === "idle") return shellCopy.apiIdle;
+  if (activity.state === "pending") return shellCopy.apiPending;
+  if (activity.state === "ok") return shellCopy.apiOk(activity.status);
   const label =
     activity.kind === "unauthorized"
       ? "401"
@@ -90,6 +91,6 @@ function describeActivity(activity: ApiActivity): string {
           ? "409"
           : activity.status > 0
             ? String(activity.status)
-            : "red";
-  return `API ${label}: ${activity.detail}`;
+            : shellCopy.networkLabel;
+  return shellCopy.apiError(label, activity.detail);
 }

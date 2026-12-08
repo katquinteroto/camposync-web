@@ -27,15 +27,15 @@ import {
 import { readTaskCreate } from "@/lib/intelligence-form";
 import { formatDate, formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { intelligenceCopy } from "@/lib/copy/intelligence";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "intelligence-session";
 
 export function TasksSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Tareas de la finca. El alta queda pendiente. No hay una ruta para marcarla hecha o cancelarla.
-      </p>
+      <p className="text-sm">{intelligenceCopy.tareasDeLaFincaElAlta}</p>
       <TaskList ready={ready} farmId={farmId} />
       <TaskForm ready={ready} farmId={farmId} />
     </div>
@@ -71,16 +71,16 @@ function TaskList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /intelligence/tasks, de 20 en 20. Puedes filtrar por estado.</p>
+      <h2 className="text-lg font-semibold">{intelligenceCopy.consulta}</h2>
+      <p className="text-sm">{intelligenceCopy.getIntelligenceTasksDe20En}</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Estado">
+        <Field label={intelligenceCopy.estado}>
           <select
             value={draft}
             onChange={(event) => setDraft(event.target.value as "" | TaskStatus)}
             className={inputClass}
           >
-            <option value="">Todos</option>
+            <option value="">{intelligenceCopy.todos}</option>
             {TASK_STATUSES.map((item) => (
               <option key={item} value={item}>
                 {TASK_STATUS_LABELS[item]}
@@ -94,27 +94,27 @@ function TaskList({ ready, farmId }: { ready: boolean; farmId: string }) {
           aria-describedby={ready ? undefined : SESSION}
           className={secondaryButtonClass}
         >
-          {tasks.isFetching ? "Consultando…" : "Consultar tareas"}
+          {tasks.isFetching ? shellCopy.loading : intelligenceCopy.consultarTareas}
         </button>
       </form>
       <QueryState
         enabled={ready}
         query={tasks}
         empty={tasks.isSuccess && rows.length === 0}
-        emptyMessage="Esta finca no tiene tareas con ese filtro."
+        emptyMessage={intelligenceCopy.estaFincaNoTieneTareasCon}
       >
         <p role="status">
           {tasks.isFetching && !tasks.isLoading
-            ? "Consultando…"
-            : `Mostrando ${rows.length} ${rows.length === 1 ? "tarea" : "tareas"}.`}
+            ? shellCopy.loading
+            : `${intelligenceCopy.mostrando}${rows.length} ${rows.length === 1 ? "tarea" : "tareas"}.`}
         </p>
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.location}</span>
-              {`. ${item.task_type}. ${TASK_STATUS_LABELS[item.status]}. Vence ${formatDate(item.due_on)}. `}
-              {item.notes ? `Notas: ${item.notes}. ` : ""}
-              {`${formatWhen(item.created_at)}. Id ${item.id}.`}
+              {`. ${item.task_type}. ${TASK_STATUS_LABELS[item.status]}${intelligenceCopy.vence}${formatDate(item.due_on)}. `}
+              {item.notes ? `${intelligenceCopy.notas}${item.notes}. ` : ""}
+              {`${formatWhen(item.created_at)}${intelligenceCopy.id}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -126,10 +126,8 @@ function TaskList({ ready, farmId }: { ready: boolean; farmId: string }) {
             onClick={() => void tasks.fetchNextPage()}
             className={secondaryButtonClass}
           >
-            {tasks.isFetching ? "Cargando…" : "Cargar más"}
-          </button>
-        ) : null}
-      </QueryState>
+            {tasks.isFetching ? shellCopy.loadingMore : shellCopy.loadMore}
+          </button>) : null}</QueryState>
     </section>
   );
 }
@@ -149,7 +147,7 @@ function TaskForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -167,21 +165,18 @@ function TaskForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Alta</h2>
-      <p className="text-sm">
-        POST /intelligence/tasks. El contrato no declara la clave de idempotencia. El botón queda
-        bloqueado durante el envío y el reintento manual usa la misma clave.
-      </p>
-      <Field label="Ubicación">
+      <h2 className="text-lg font-semibold">{intelligenceCopy.alta}</h2>
+      <p className="text-sm">{intelligenceCopy.postIntelligenceTasksElContratoNo}</p>
+      <Field label={intelligenceCopy.ubicacion}>
         <input value={location} onChange={(event) => setLocation(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Tipo">
+      <Field label={intelligenceCopy.tipo}>
         <input value={taskType} onChange={(event) => setTaskType(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Notas, si aplican">
+      <Field label={intelligenceCopy.notasSiAplican}>
         <input value={notes} onChange={(event) => setNotes(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Fecha">
+      <Field label={intelligenceCopy.fecha}>
         <input value={dueOn} onChange={(event) => setDueOn(event.target.value)} autoComplete="off" placeholder="2026-01-15" className={inputClass} />
       </Field>
       <button
@@ -190,7 +185,7 @@ function TaskForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear tarea"}
+        {create.isPending ? shellCopy.sending : intelligenceCopy.crearTarea}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -199,20 +194,18 @@ function TaskForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={doubt ? null : create.isError ? create.error : null}
         success={
           created
-            ? `Tarea creada. ${TASK_STATUS_LABELS[created.status]}. Id ${created.id}.`
+            ? `${intelligenceCopy.tareaCreada}${TASK_STATUS_LABELS[created.status]}${intelligenceCopy.id}${created.id}.`
             : null
         }
       />
       {doubt ? (
         <p className="text-sm text-red-800" role="alert">
           {describeApiError(create.error)} {doubt}
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
 function writeDoubt(error: unknown): string | null {
   if (!isApiError(error) || error.kind !== "network") return null;
-  return "No se pudo confirmar si la tarea quedó creada. Un reintento puede repetirla, porque esta ruta no lee la clave.";
+  return intelligenceCopy.noSePudoConfirmarSiLa2;
 }

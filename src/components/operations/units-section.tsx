@@ -17,16 +17,15 @@ import { useWrite } from "@/components/use-write";
 import { OPERATIONS_PAGE_SIZE, createUnit, readUnits } from "@/lib/api/operations";
 import { readUnitCreate } from "@/lib/operations-form";
 import { slowReadOptions } from "@/providers/query-provider";
+import { operationsCopy } from "@/lib/copy/operations";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "operations-session";
 
 export function UnitsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Unidades de la finca, como lotes o potreros. El catálogo tiene que ser un tipo de unidad
-        activo de la organización. La unidad padre, si la indicas, tiene que ser de esta finca.
-      </p>
+      <p className="text-sm">{operationsCopy.unidadesDeLaFincaComoLotes}</p>
       <UnitList ready={ready} farmId={farmId} />
       <UnitForm ready={ready} farmId={farmId} />
     </div>
@@ -48,8 +47,8 @@ function UnitList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /operations/units, de 20 en 20.</p>
+      <h2 className="text-lg font-semibold">{operationsCopy.consulta}</h2>
+      <p className="text-sm">{operationsCopy.getOperationsUnitsDe20En}</p>
       <button
         type="button"
         disabled={!ready || units.isFetching}
@@ -57,22 +56,22 @@ function UnitList({ ready, farmId }: { ready: boolean; farmId: string }) {
         onClick={() => void units.refetch()}
         className={secondaryButtonClass}
       >
-        {units.isFetching ? "Consultando…" : "Actualizar unidades"}
+        {units.isFetching ? shellCopy.loading : operationsCopy.actualizarUnidades}
       </button>
       <PagedResult
         ready={ready}
         sessionId={SESSION}
         query={units}
         count={rows.length}
-        one="unidad"
-        many="unidades"
-        emptyMessage="Esta finca no tiene unidades."
+        one={operationsCopy.unidad2}
+        many={operationsCopy.unidades}
+        emptyMessage={operationsCopy.estaFincaNoTieneUnidades}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.name}</span>
-              {`. ${item.active ? "Activa." : "Inactiva."} ${item.parent_id ? `Padre ${item.parent_id}. ` : ""}Id ${item.id}.`}
+              {`. ${item.active ? operationsCopy.activa : operationsCopy.inactiva} ${item.parent_id ? `${operationsCopy.padre}${item.parent_id}. ` : ""}${operationsCopy.id3}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -94,7 +93,7 @@ function UnitForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -112,15 +111,15 @@ function UnitForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Alta</h2>
-      <p className="text-sm">POST /operations/units. Si no se confirma, el reintento manual usa la misma clave.</p>
-      <Field label="Id del tipo de unidad">
+      <h2 className="text-lg font-semibold">{operationsCopy.alta}</h2>
+      <p className="text-sm">{operationsCopy.postOperationsUnitsSiNoSe}</p>
+      <Field label={operationsCopy.idDelTipoDeUnidad}>
         <input value={catalogId} onChange={(event) => setCatalogId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id de la unidad padre, si aplica">
+      <Field label={operationsCopy.idDeLaUnidadPadreSi}>
         <input value={parentId} onChange={(event) => setParentId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Nombre">
+      <Field label={operationsCopy.nombre}>
         <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -129,14 +128,14 @@ function UnitForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Crear unidad"}
+        {create.isPending ? shellCopy.sending : operationsCopy.crearUnidad}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Unidad creada: ${created.name}. Id ${created.id}.` : null}
+        success={created ? `${operationsCopy.unidadCreada}${created.name}${operationsCopy.id}${created.id}.` : null}
       />
     </form>
   );

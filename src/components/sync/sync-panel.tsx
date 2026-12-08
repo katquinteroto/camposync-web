@@ -1,23 +1,24 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { PullSection } from "./pull-section";
 import { PushSection } from "./push-section";
 import { UploadSection } from "./upload-section";
 
 const SECTIONS = [
-  { id: "recibir", label: "Recibir" },
-  { id: "enviar", label: "Enviar" },
-  { id: "subida", label: "Subida" },
+  { id: "recibir", label: shellCopy.receive },
+  { id: "enviar", label: shellCopy.send },
+  { id: "subida", label: shellCopy.upload },
 ] as const;
 
 export function SyncPanel() {
   return (
     <WorkspacePanel
-      title="Sincronización"
-      description="Envío de un lote, recepción del delta y pedido de una URL de subida. No hay listado de conflictos ni de sesiones. Cada sección trabaja sola."
+      title={shellCopy.sync}
+      description={shellCopy.syncDescription}
       sessionId="sync-session"
-      navLabel="Secciones de sincronización"
+      navLabel={shellCopy.syncNav}
       basePath="/sync"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/app-shell";
+import { shellCopy } from "@/lib/copy/shell";
 import { publicEnv } from "@/lib/env";
 import { AppProviders } from "@/providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "CampoSync",
-    template: "%s · CampoSync",
+    default: shellCopy.brand,
+    template: `%s · ${shellCopy.brand}`,
   },
-  description: "CampoSync",
+  description: shellCopy.brand,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

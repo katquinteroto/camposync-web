@@ -25,23 +25,23 @@ import {
 import { readRuleUpsert } from "@/lib/intelligence-form";
 import { yesNo } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { intelligenceCopy } from "@/lib/copy/intelligence";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "intelligence-session";
 
 const PARAMETER_LABELS: Record<string, string> = {
-  drop_ratio: "Caída",
-  min_samples: "Muestras mínimas",
-  recent_days: "Días recientes",
-  baseline_days: "Días de base",
-  lookahead_days: "Días de anticipación",
+  drop_ratio: intelligenceCopy.caida,
+  min_samples: intelligenceCopy.muestrasMinimas,
+  recent_days: intelligenceCopy.diasRecientes,
+  baseline_days: intelligenceCopy.diasDeBase,
+  lookahead_days: intelligenceCopy.diasDeAnticipacion,
 };
 
 export function RulesSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Configuración guardada de las reglas de la finca. Guardar una regla no la evalúa.
-      </p>
+      <p className="text-sm">{intelligenceCopy.configuracionGuardadaDeLasReglasDe}</p>
       <RuleList ready={ready} farmId={farmId} />
       <RuleForm ready={ready} farmId={farmId} />
     </div>
@@ -59,8 +59,8 @@ function RuleList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /intelligence/rules. Devuelve las reglas conocidas de la finca.</p>
+      <h2 className="text-lg font-semibold">{intelligenceCopy.consulta}</h2>
+      <p className="text-sm">{intelligenceCopy.getIntelligenceRulesDevuelveLasReglas}</p>
       <button
         type="button"
         disabled={!ready || rules.isFetching}
@@ -68,24 +68,24 @@ function RuleList({ ready, farmId }: { ready: boolean; farmId: string }) {
         onClick={() => void rules.refetch()}
         className={secondaryButtonClass}
       >
-        {rules.isFetching ? "Consultando…" : "Actualizar reglas"}
+        {rules.isFetching ? shellCopy.loading : intelligenceCopy.actualizarReglas}
       </button>
       <QueryState
         enabled={ready}
         query={rules}
         empty={rules.isSuccess && rows.length === 0}
-        emptyMessage="No hay reglas en la respuesta."
+        emptyMessage={intelligenceCopy.noHayReglasEnLaRespuesta}
       >
         <p role="status">
           {rules.isFetching && !rules.isLoading
-            ? "Consultando…"
-            : `Mostrando ${rows.length} ${rows.length === 1 ? "regla" : "reglas"}.`}
+            ? shellCopy.loading
+            : `${intelligenceCopy.mostrando}${rows.length} ${rows.length === 1 ? "regla" : "reglas"}.`}
         </p>
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.rule_code} className="break-all text-sm">
               <span className="font-semibold">{RULE_LABELS[item.rule_code]}</span>
-              {`. ${item.enabled ? "Activa." : "Inactiva."} ${item.stored ? "Guardada." : "Sin guardar."} `}
+              {`. ${item.enabled ? intelligenceCopy.activaEstado : intelligenceCopy.inactiva} ${item.stored ? intelligenceCopy.guardada : intelligenceCopy.sinGuardar} `}
               {showParameters(item.parameters)}
             </li>
           ))}
@@ -113,7 +113,7 @@ function RuleForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (save.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -139,13 +139,13 @@ function RuleForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Guardar</h2>
+      <h2 className="text-lg font-semibold">{intelligenceCopy.guardar}</h2>
       <p className="text-sm">
         PUT /intelligence/rules/{"{rule_code}"}. Los parámetros que dejes en blanco no se envían. El
         retiro sanitario no admite parámetros. El contrato no declara la clave de idempotencia: el
         botón queda bloqueado durante el envío y un reintento manual usa la misma clave.
       </p>
-      <Field label="Regla">
+      <Field label={intelligenceCopy.regla}>
         <select
           value={ruleCode}
           onChange={(event) => setRuleCode(event.target.value as RuleCode)}
@@ -159,40 +159,36 @@ function RuleForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         </select>
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
-        Regla activa
-      </label>
+        <input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />{intelligenceCopy.reglaActiva}</label>
       {ruleCode === "CAIDA_PRODUCCION" ? (
         <>
-          <Field label="Caída, mayor que 0 y menor que 1">
+          <Field label={intelligenceCopy.caidaMayorQue0YMenor}>
             <input value={dropRatio} onChange={(event) => setDropRatio(event.target.value)} autoComplete="off" inputMode="decimal" className={inputClass} />
           </Field>
-          <Field label="Muestras mínimas, de 2 a 30">
+          <Field label={intelligenceCopy.muestrasMinimasDe2A30}>
             <input value={minSamples} onChange={(event) => setMinSamples(event.target.value)} autoComplete="off" inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="Días recientes, de 1 a 30">
+          <Field label={intelligenceCopy.diasRecientesDe1A30}>
             <input value={recentDays} onChange={(event) => setRecentDays(event.target.value)} autoComplete="off" inputMode="numeric" className={inputClass} />
           </Field>
-          <Field label="Días de base, de 1 a 180">
+          <Field label={intelligenceCopy.diasDeBaseDe1A}>
             <input value={baselineDays} onChange={(event) => setBaselineDays(event.target.value)} autoComplete="off" inputMode="numeric" className={inputClass} />
           </Field>
         </>
       ) : null}
       {ruleCode === "TAREA_PROXIMA" ? (
-        <Field label="Días de anticipación, de 0 a 30">
+        <Field label={intelligenceCopy.diasDeAnticipacionDe0A}>
           <input value={lookaheadDays} onChange={(event) => setLookaheadDays(event.target.value)} autoComplete="off" inputMode="numeric" className={inputClass} />
         </Field>
       ) : null}
       {ruleCode === "RETIRO_SANITARIO" ? (
-        <p className="text-sm">Esta regla no admite parámetros.</p>
-      ) : null}
-      <button
+        <p className="text-sm">{intelligenceCopy.estaReglaNoAdmiteParametros}</p>) : null}<button
         type="submit"
         disabled={!ready || save.isPending}
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {save.isPending ? "Enviando…" : "Guardar regla"}
+        {save.isPending ? shellCopy.sending : intelligenceCopy.guardarRegla}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -201,22 +197,20 @@ function RuleForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={doubt ? null : save.isError ? save.error : null}
         success={
           saved
-            ? `Regla guardada. ${RULE_LABELS[saved.rule_code]}. Activa: ${yesNo(saved.enabled)}.`
+            ? `${intelligenceCopy.reglaGuardada}${RULE_LABELS[saved.rule_code]}${intelligenceCopy.activa}${yesNo(saved.enabled)}.`
             : null
         }
       />
       {doubt ? (
         <p className="text-sm text-red-800" role="alert">
           {describeApiError(save.error)} {doubt}
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
 function showParameters(value: Record<string, unknown>): string {
   const entries = Object.entries(value);
-  if (entries.length === 0) return "Sin parámetros.";
+  if (entries.length === 0) return intelligenceCopy.sinParametros;
   return `${entries
     .map(([key, item]) => `${PARAMETER_LABELS[key] ?? key}: ${showValue(item)}`)
     .join(". ")}.`;
@@ -231,5 +225,5 @@ function showValue(value: unknown): string {
 
 function writeDoubt(error: unknown): string | null {
   if (!isApiError(error) || error.kind !== "network") return null;
-  return "No se pudo confirmar si la regla quedó guardada. Un reintento puede repetir el guardado, porque esta ruta no lee la clave.";
+  return intelligenceCopy.noSePudoConfirmarSiLa;
 }

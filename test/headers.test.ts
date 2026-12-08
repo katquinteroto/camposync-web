@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { FARM_HEADER, IDEMPOTENCY_HEADER, buildApiHeaders } from "../src/lib/api/headers";
+import { validation } from "../src/lib/copy/validation";
 
 describe("cabeceras del API", () => {
   it("arma Authorization, X-Farm-ID y X-Idempotency-Key", () => {
@@ -36,7 +37,7 @@ describe("cabeceras del API", () => {
           idempotencyKey: "clave con espacio",
           hasBody: false,
         }),
-      /no es válida/,
+      { message: validation.idempotencyKey },
     );
   });
 });

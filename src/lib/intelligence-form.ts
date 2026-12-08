@@ -1,4 +1,5 @@
 import { RULE_CODES, type RuleCode, type RuleUpsertBody, type TaskCreateBody } from "@/lib/api/intelligence";
+import { fieldLabel, validation } from "@/lib/copy/validation";
 import { optionalText, requireChoice, requireDate, requireText } from "@/lib/fields";
 
 export function readTaskCreate(input: {
@@ -9,10 +10,10 @@ export function readTaskCreate(input: {
 }): TaskCreateBody {
   const notes = optionalText(input.notes, 500);
   return {
-    location: requireText(input.location, "Falta la ubicación", 200),
-    task_type: requireText(input.taskType, "Falta el tipo de tarea", 64),
+    location: requireText(input.location, fieldLabel.location, 200),
+    task_type: requireText(input.taskType, fieldLabel.taskType, 64),
     ...(notes ? { notes } : {}),
-    due_on: requireDate(input.dueOn, "La fecha"),
+    due_on: requireDate(input.dueOn, fieldLabel.date),
   };
 }
 
@@ -25,7 +26,7 @@ export function readRuleUpsert(input: {
   baselineDays: string;
   lookaheadDays: string;
 }): RuleUpsertBody {
-  const ruleCode = requireChoice(input.ruleCode, RULE_CODES, "La regla no existe");
+  const ruleCode = requireChoice(input.ruleCode, RULE_CODES, fieldLabel.ruleMissing);
   return {
     ruleCode,
     enabled: input.enabled,
@@ -45,14 +46,14 @@ function readParameters(
 ): Record<string, string | number> {
   if (ruleCode === "RETIRO_SANITARIO") return {};
   if (ruleCode === "TAREA_PROXIMA") {
-    const lookahead = optionalInt(input.lookaheadDays, "Los días de anticipación", 0, 30);
+    const lookahead = optionalInt(input.lookaheadDays, fieldLabel.lookahead, 0, 30);
     return lookahead === undefined ? {} : { lookahead_days: lookahead };
   }
   const parameters: Record<string, string | number> = {};
   const ratio = optionalRatio(input.dropRatio);
-  const samples = optionalInt(input.minSamples, "Las muestras mínimas", 2, 30);
-  const recent = optionalInt(input.recentDays, "Los días recientes", 1, 30);
-  const baseline = optionalInt(input.baselineDays, "Los días de base", 1, 180);
+  const samples = optionalInt(input.minSamples, fieldLabel.minSamples, 2, 30);
+  const recent = optionalInt(input.recentDays, fieldLabel.recentDays, 1, 30);
+  const baseline = optionalInt(input.baselineDays, fieldLabel.baselineDays, 1, 180);
   if (ratio !== undefined) parameters.drop_ratio = ratio;
   if (samples !== undefined) parameters.min_samples = samples;
   if (recent !== undefined) parameters.recent_days = recent;
@@ -63,9 +64,9 @@ function readParameters(
 function optionalInt(value: string, label: string, low: number, high: number): number | undefined {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
-  if (!/^\d+$/.test(trimmed)) throw new Error(`${label} debe ser un entero`);
+  if (!/^\d+$/.test(trimmed)) throw new Error(validation.integer(label));
   const parsed = Number(trimmed);
-  if (parsed < low || parsed > high) throw new Error(`${label} está fuera de rango`);
+  if (parsed < low || parsed > high) throw new Error(validation.outOfRange(label));
   return parsed;
 }
 
@@ -73,11 +74,11 @@ function optionalRatio(value: string): string | undefined {
   const trimmed = value.trim();
   if (!trimmed) return undefined;
   if (!/^(0|[1-9]\d*)(\.\d+)?$/.test(trimmed)) {
-    throw new Error("La caída debe ser un decimal mayor que 0 y menor que 1");
+    throw new Error(validation.dropRatio);
   }
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed) || parsed <= 0 || parsed >= 1) {
-    throw new Error("La caída debe ser un decimal mayor que 0 y menor que 1");
+    throw new Error(validation.dropRatio);
   }
   return trimmed;
 }

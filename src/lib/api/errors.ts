@@ -1,3 +1,5 @@
+import { apiCopy } from "@/lib/copy/api";
+
 export type ApiErrorKind =
   | "unauthorized"
   | "forbidden"
@@ -6,9 +8,9 @@ export type ApiErrorKind =
   | "http";
 
 const FALLBACK_DETAIL: Record<401 | 403 | 409, string> = {
-  401: "La sesión no es válida",
-  403: "No tienes permiso para esta finca",
-  409: "La operación entra en conflicto con el estado actual",
+  401: apiCopy.sessionInvalid,
+  403: apiCopy.forbiddenFarm,
+  409: apiCopy.conflict,
 };
 
 export class ApiError extends Error {
@@ -36,7 +38,7 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
-export function networkError(detail = "No hay conexión con el API", timedOut = false): ApiError {
+export function networkError(detail: string = apiCopy.offline, timedOut = false): ApiError {
   return new ApiError(0, detail, "network", timedOut);
 }
 
@@ -54,7 +56,7 @@ export function describeApiError(error: unknown): string {
     return error.status > 0 ? `${error.status}. ${error.detail}` : error.detail;
   }
   if (error instanceof Error && error.message.trim()) return error.message;
-  return "No se pudo leer la respuesta del API.";
+  return apiCopy.unreadResponse;
 }
 
 export async function readErrorDetail(response: Response): Promise<string> {
@@ -78,7 +80,7 @@ function fallbackDetail(status: number): string {
   if (status === 401 || status === 403 || status === 409) {
     return FALLBACK_DETAIL[status];
   }
-  return "El API no pudo completar la solicitud";
+  return apiCopy.requestFailed;
 }
 
 function detailFromBody(body: unknown): string | null {
@@ -97,9 +99,9 @@ function detailFromBody(body: unknown): string | null {
     typeof record.status === "string" &&
     (typeof record.postgres === "string" || typeof record.redis === "string")
   ) {
-    const postgres = typeof record.postgres === "string" ? record.postgres : "desconocido";
-    const redis = typeof record.redis === "string" ? record.redis : "desconocido";
-    return `Estado ${record.status}. Postgres ${postgres}. Redis ${redis}.`;
+    const postgres = typeof record.postgres === "string" ? record.postgres : apiCopy.unknownService;
+    const redis = typeof record.redis === "string" ? record.redis : apiCopy.unknownService;
+    return apiCopy.healthStatus(record.status, postgres, redis);
   }
   return null;
 }
@@ -112,10 +114,10 @@ function formatValidationItem(item: unknown): string | null {
     ? record.loc.filter((part): part is string => typeof part === "string").join(".")
     : "";
   if (record.msg === "Field required" && loc.includes("X-Farm-ID")) {
-    return "Falta la finca activa (X-Farm-ID)";
+    return apiCopy.missingFarmHeader;
   }
   if (record.msg === "Field required" && loc.includes("Authorization")) {
-    return "Falta el token";
+    return apiCopy.missingToken;
   }
   return loc ? `${loc}: ${record.msg}` : record.msg;
 }

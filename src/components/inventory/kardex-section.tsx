@@ -28,16 +28,15 @@ import {
   readWarehouseId,
   type OutflowLineInput,
 } from "@/lib/inventory-form";
+import { inventoryCopy } from "@/lib/copy/inventory";
+import { shellCopy } from "@/lib/copy/shell";
 
 const emptyLine = (): OutflowLineInput => ({ productId: "", quantity: "" });
 
 export function KardexSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        El único egreso que expone el contrato es el consumo. Compras, ajustes y ese consumo se leen
-        en el kárdex, de 20 en 20.
-      </p>
+      <p className="text-sm">{inventoryCopy.elUnicoEgresoQueExponeEl}</p>
       <OutflowForm ready={ready} farmId={farmId} />
       <KardexHistory ready={ready} farmId={farmId} />
     </div>
@@ -59,7 +58,7 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -82,28 +81,23 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Egreso por consumo</h2>
-      <p className="text-sm">
-        POST /inventory/movements/outflow. Si el envío no se confirma, el reintento manual usa la misma
-        clave.
-      </p>
-      <Field label="Id de la bodega">
+      <h2 className="text-lg font-semibold">{inventoryCopy.egresoPorConsumo}</h2>
+      <p className="text-sm">{inventoryCopy.postInventoryMovementsOutflowSiEl}</p>
+      <Field label={inventoryCopy.idDeLaBodega}>
         <input value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id de referencia, si aplica">
+      <Field label={inventoryCopy.idDeReferenciaSiAplica}>
         <input value={referenceId} onChange={(event) => setReferenceId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={allowNegative} onChange={(event) => setAllowNegative(event.target.checked)} />
-        Permitir inventario negativo
-      </label>
-      <Field label="Motivo">
+        <input type="checkbox" checked={allowNegative} onChange={(event) => setAllowNegative(event.target.checked)} />{inventoryCopy.permitirInventarioNegativo}</label>
+      <Field label={inventoryCopy.motivo}>
         <input value={reason} onChange={(event) => setReason(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <div className="grid gap-2">
         {lines.map((line, index) => (
           <div key={index} className="grid gap-2 border-t border-stone-200 pt-2">
-            <Field label="Id del insumo">
+            <Field label={inventoryCopy.idDelInsumo}>
               <input
                 value={line.productId}
                 onChange={(event) =>
@@ -115,7 +109,7 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 className={inputClass}
               />
             </Field>
-            <Field label="Cantidad">
+            <Field label={inventoryCopy.cantidad}>
               <input
                 value={line.quantity}
                 onChange={(event) =>
@@ -133,15 +127,9 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
                 type="button"
                 className={secondaryButtonClass}
                 onClick={() => setLines(lines.filter((_, rowIndex) => rowIndex !== index))}
-              >
-                Quitar línea
-              </button>
-            ) : null}
-          </div>
+              >{inventoryCopy.quitarLinea}</button>) : null}</div>
         ))}
-        <button type="button" className={secondaryButtonClass} onClick={() => setLines([...lines, emptyLine()])}>
-          Añadir línea
-        </button>
+        <button type="button" className={secondaryButtonClass} onClick={() => setLines([...lines, emptyLine()])}>{inventoryCopy.anadirLinea}</button>
       </div>
       <button
         type="submit"
@@ -149,14 +137,14 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : "inventory-session"}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar egreso"}
+        {create.isPending ? shellCopy.sending : inventoryCopy.registrarEgreso}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Egreso registrado. ${created.movements.length} movimientos.` : null}
+        success={created ? `${inventoryCopy.egresoRegistrado}${created.movements.length}${inventoryCopy.movimientos}` : null}
       />
       {created ? (
         <ul className="grid gap-1 text-sm">
@@ -166,9 +154,7 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
               {movement.stock_after}.
             </li>
           ))}
-        </ul>
-      ) : null}
-    </form>
+        </ul>) : null}</form>
   );
 }
 
@@ -212,13 +198,13 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Kárdex</h2>
+      <h2 className="text-lg font-semibold">{inventoryCopy.kardex}</h2>
       <p className="text-sm">GET /inventory/kardex/{"{warehouse_id}"}. Puedes filtrar por insumo.</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la bodega">
+        <Field label={inventoryCopy.idDeLaBodega}>
           <input value={warehouseDraft} onChange={(event) => setWarehouseDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
-        <Field label="Id del insumo, si quieres filtrar">
+        <Field label={inventoryCopy.idDelInsumoSiQuieresFiltrar}>
           <input value={productDraft} onChange={(event) => setProductDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
         <button
@@ -226,9 +212,7 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           disabled={!ready}
           aria-describedby={ready ? undefined : "inventory-session"}
           className={secondaryButtonClass}
-        >
-          Consultar kárdex
-        </button>
+        >{inventoryCopy.consultarKardex}</button>
         <FormError message={formError} />
       </form>
       {warehouseId ? (
@@ -236,12 +220,12 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           enabled={ready}
           query={kardex}
           empty={kardex.isSuccess && rows.length === 0}
-          emptyMessage="No hay movimientos para este filtro."
+          emptyMessage={inventoryCopy.noHayMovimientosParaEsteFiltro}
         >
           <p role="status">
             {kardex.isFetchingNextPage
-              ? "Cargando más movimientos."
-              : `Mostrando ${rows.length} movimientos.`}
+              ? inventoryCopy.cargandoMasMovimientos
+              : `${inventoryCopy.mostrando}${rows.length}${inventoryCopy.movimientos}`}
           </p>
           <ul className="grid gap-2 text-sm">
             {rows.map((entry) => (
@@ -260,12 +244,10 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
               onClick={() => void kardex.fetchNextPage()}
               className={secondaryButtonClass}
             >
-              {kardex.isFetchingNextPage ? "Cargando…" : "Cargar más"}
-            </button>
-          ) : null}
-        </QueryState>
+              {kardex.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
+            </button>) : null}</QueryState>
       ) : (
-        <p role="status">Escribe el UUID de la bodega para ver el kárdex.</p>
+        <p role="status">{inventoryCopy.escribeElUuidDeLaBodega}</p>
       )}
     </section>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { AllocationsSection } from "./allocations-section";
 import { AnimalsSection } from "./animals-section";
 import { CatalogsSection } from "./catalogs-section";
@@ -8,20 +9,20 @@ import { EventsSection } from "./events-section";
 import { UnitsSection } from "./units-section";
 
 const SECTIONS = [
-  { id: "catalogos", label: "Catálogos" },
-  { id: "unidades", label: "Unidades" },
-  { id: "animales", label: "Animales" },
-  { id: "eventos", label: "Eventos" },
-  { id: "costos", label: "Prorrateo" },
+  { id: "catalogos", label: shellCopy.catalogs },
+  { id: "unidades", label: shellCopy.units },
+  { id: "animales", label: shellCopy.animals },
+  { id: "eventos", label: shellCopy.fieldEvents },
+  { id: "costos", label: shellCopy.allocations },
 ] as const;
 
 export function OperationsPanel() {
   return (
     <WorkspacePanel
-      title="Operaciones"
-      description="Catálogos, unidades, animales, eventos y prorrateo de la finca activa. Cada sección consulta solo cuando la abres."
+      title={shellCopy.operations}
+      description={shellCopy.operationsDescription}
       sessionId="operations-session"
-      navLabel="Secciones de operaciones"
+      navLabel={shellCopy.operationsNav}
       basePath="/operations"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

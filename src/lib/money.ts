@@ -1,3 +1,5 @@
+import { validation } from "@/lib/copy/validation";
+
 const AMOUNT = /^\d+(\.\d+)?$/;
 
 export function requireScaled(
@@ -7,13 +9,13 @@ export function requireScaled(
   allowZero: boolean,
 ): string {
   const trimmed = value.trim();
-  if (!AMOUNT.test(trimmed)) throw new Error(`${label} debe ser un número`);
+  if (!AMOUNT.test(trimmed)) throw new Error(validation.number(label));
   const [whole, fraction = ""] = trimmed.split(".");
-  if (fraction.length > scale) throw new Error(`${label} excede la escala permitida`);
+  if (fraction.length > scale) throw new Error(validation.scale(label));
   const scaled = toScaled(`${whole}.${fraction}`, scale);
   const zero = scaled === BigInt(0);
-  if (zero && !allowZero) throw new Error(`${label} debe ser mayor que cero`);
-  if (!zero && scaled <= BigInt(0)) throw new Error(`${label} se redondea a cero`);
+  if (zero && !allowZero) throw new Error(validation.positive(label));
+  if (!zero && scaled <= BigInt(0)) throw new Error(validation.roundsToZero(label));
   return formatScaled(scaled, scale);
 }
 
@@ -26,7 +28,7 @@ export function formatCents(cents: bigint): string {
 }
 
 export function splitEqualCents(totalCents: bigint, count: number): bigint[] {
-  if (count < 1) throw new Error("El prorrateo requiere al menos un destino");
+  if (count < 1) throw new Error(validation.splitNeedsTarget);
   const size = BigInt(count);
   const base = totalCents / size;
   const leftover = totalCents % size;

@@ -29,6 +29,8 @@ import {
 import { readEventCreate } from "@/lib/operations-form";
 import { formatDate, formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { operationsCopy } from "@/lib/copy/operations";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "operations-session";
 
@@ -57,7 +59,7 @@ export function EventsSection({ ready, farmId }: { ready: boolean; farmId: strin
     event.preventDefault();
     if (!ready || events.isFetching) return;
     if (!isUuid(draft)) {
-      setFormError("El animal debe ser un UUID");
+      setFormError(operationsCopy.elAnimalDebeSerUnUuid);
       return;
     }
     const next = draft.trim().toLowerCase();
@@ -68,15 +70,12 @@ export function EventsSection({ ready, farmId }: { ready: boolean; farmId: strin
 
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Eventos de un animal activo: sanidad, reproducción u ordeño. El ordeño puede quedar bloqueado
-        por un retiro vigente de la especie.
-      </p>
+      <p className="text-sm">{operationsCopy.eventosDeUnAnimalActivoSanidad}</p>
       <section className={cardClass}>
-        <h2 className="text-lg font-semibold">Historial</h2>
+        <h2 className="text-lg font-semibold">{operationsCopy.historial}</h2>
         <p className="text-sm">GET /operations/animals/{"{animal_id}"}/events, de 20 en 20.</p>
         <form className="grid gap-2" onSubmit={consult}>
-          <Field label="Id del animal">
+          <Field label={operationsCopy.idDelAnimal}>
             <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
           <button
@@ -85,7 +84,7 @@ export function EventsSection({ ready, farmId }: { ready: boolean; farmId: strin
             aria-describedby={ready ? undefined : SESSION}
             className={secondaryButtonClass}
           >
-            {events.isFetching ? "Consultando…" : "Consultar eventos"}
+            {events.isFetching ? shellCopy.loading : operationsCopy.consultarEventos}
           </button>
           <FormError message={formError} />
         </form>
@@ -95,21 +94,21 @@ export function EventsSection({ ready, farmId }: { ready: boolean; farmId: strin
             sessionId={SESSION}
             query={events}
             count={rows.length}
-            one="evento"
-            many="eventos"
-            emptyMessage="Este animal no tiene eventos."
+            one={operationsCopy.evento}
+            many={operationsCopy.eventos}
+            emptyMessage={operationsCopy.esteAnimalNoTieneEventos}
           >
             <ul className="grid gap-2">
               {rows.map((item) => (
                 <li key={item.id} className="break-all text-sm">
                   {formatDate(item.occurred_on)}. {EVENT_LABELS[item.event_kind]}. {describeMetrics(item.event_kind, item.metrics)}
-                  {item.notes ? ` Nota ${item.notes}.` : ""} {formatWhen(item.created_at)}.
+                  {item.notes ? `${operationsCopy.nota}${item.notes}.` : ""} {formatWhen(item.created_at)}.
                 </li>
               ))}
             </ul>
           </PagedResult>
         ) : (
-          <p role="status">Escribe el UUID del animal para ver sus eventos.</p>
+          <p role="status">{operationsCopy.escribeElUuidDelAnimalPara}</p>
         )}
       </section>
       <EventForm ready={ready} farmId={farmId} animalId={animalId} />
@@ -147,11 +146,11 @@ function EventForm({
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     if (!animalId) {
-      setFormError("Primero consulta un animal válido.");
+      setFormError(operationsCopy.primeroConsultaUnAnimalValido);
       return;
     }
     try {
@@ -182,12 +181,12 @@ function EventForm({
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Registro</h2>
+      <h2 className="text-lg font-semibold">{operationsCopy.registro}</h2>
       <p className="text-sm">
         POST /operations/animals/{"{animal_id}"}/events sobre el animal consultado. Si no se confirma,
         el reintento manual usa la misma clave.
       </p>
-      <Field label="Tipo">
+      <Field label={operationsCopy.tipo}>
         <select value={kind} onChange={(event) => setKind(event.target.value as EventKind)} className={inputClass}>
           {EVENT_KINDS.map((item) => (
             <option key={item} value={item}>
@@ -196,16 +195,16 @@ function EventForm({
           ))}
         </select>
       </Field>
-      <Field label="Fecha">
+      <Field label={operationsCopy.fecha}>
         <input type="date" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} className={inputClass} />
       </Field>
       {kind === "ORDENO" ? (
-        <Field label="Litros">
+        <Field label={operationsCopy.litros}>
           <input value={liters} onChange={(event) => setLiters(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
         </Field>
       ) : null}
       {kind === "REPRODUCCION" ? (
-        <Field label="Resultado">
+        <Field label={operationsCopy.resultado}>
           <select value={result} onChange={(event) => setResult(event.target.value as ReproductionResult)} className={inputClass}>
             {REPRODUCTION_RESULTS.map((item) => (
               <option key={item} value={item}>
@@ -217,21 +216,21 @@ function EventForm({
       ) : null}
       {kind === "SANIDAD" ? (
         <>
-          <Field label="Motivo, si no lo escribes en la nota">
+          <Field label={operationsCopy.motivoSiNoLoEscribesEn}>
             <input value={reason} onChange={(event) => setReason(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
-          <Field label="Código de destino del retiro, si aplica">
+          <Field label={operationsCopy.codigoDeDestinoDelRetiroSi}>
             <input value={restrictionCode} onChange={(event) => setRestrictionCode(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
-          <Field label="El retiro rige hasta">
+          <Field label={operationsCopy.elRetiroRigeHasta}>
             <input type="date" value={restrictionUntil} onChange={(event) => setRestrictionUntil(event.target.value)} className={inputClass} />
           </Field>
-          <Field label="Código de producto del retiro, si aplica">
+          <Field label={operationsCopy.codigoDeProductoDelRetiroSi}>
             <input value={productCode} onChange={(event) => setProductCode(event.target.value)} autoComplete="off" className={inputClass} />
           </Field>
         </>
       ) : null}
-      <Field label="Nota, si aplica">
+      <Field label={operationsCopy.notaSiAplica}>
         <input value={notes} onChange={(event) => setNotes(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -240,14 +239,14 @@ function EventForm({
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar evento"}
+        {create.isPending ? shellCopy.sending : operationsCopy.registrarEvento}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Evento registrado. Id ${created.id}.` : null}
+        success={created ? `${operationsCopy.eventoRegistradoId}${created.id}.` : null}
       />
     </form>
   );
@@ -256,16 +255,16 @@ function EventForm({
 function describeMetrics(kind: EventKind, metrics: Record<string, unknown>): string {
   if (kind === "ORDENO") {
     const liters = metricText(metrics.liters);
-    return liters ? `Litros ${liters}.` : "Sin litros.";
+    return liters ? `${operationsCopy.litros2}${liters}.` : operationsCopy.sinLitros;
   }
   if (kind === "REPRODUCCION") {
     const result = metricText(metrics.result);
     const label = REPRODUCTION_RESULTS.find((item) => item === result);
-    return `Resultado ${label ? REPRODUCTION_LABELS[label] : result || "sin dato"}.`;
+    return `${operationsCopy.resultado2}${label ? REPRODUCTION_LABELS[label] : result || operationsCopy.sinDato}.`;
   }
   const reason = metricText(metrics.reason);
   const count = Array.isArray(metrics.restrictions) ? metrics.restrictions.length : 0;
-  return `${reason ? `Motivo ${reason}. ` : ""}${count === 0 ? "Sin restricciones." : `${count} restricciones.`}`;
+  return `${reason ? `Motivo ${reason}. ` : ""}${count === 0 ? operationsCopy.sinRestricciones : `${count} restricciones.`}`;
 }
 
 function metricText(value: unknown): string {

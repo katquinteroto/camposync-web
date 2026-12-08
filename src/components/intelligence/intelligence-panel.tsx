@@ -1,23 +1,24 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { AlertsSection } from "./alerts-section";
 import { RulesSection } from "./rules-section";
 import { TasksSection } from "./tasks-section";
 
 const SECTIONS = [
-  { id: "alertas", label: "Alertas" },
-  { id: "tareas", label: "Tareas" },
-  { id: "reglas", label: "Reglas" },
+  { id: "alertas", label: shellCopy.alerts },
+  { id: "tareas", label: shellCopy.tasks },
+  { id: "reglas", label: shellCopy.rules },
 ] as const;
 
 export function IntelligencePanel() {
   return (
     <WorkspacePanel
-      title="Inteligencia"
-      description="Alertas ya registradas, tareas de campo y configuración de reglas. Esta pantalla no calcula las reglas. Cada sección consulta solo cuando la abres."
+      title={shellCopy.intelligence}
+      description={shellCopy.intelligenceDescription}
       sessionId="intelligence-session"
-      navLabel="Secciones de inteligencia"
+      navLabel={shellCopy.intelligenceNav}
       basePath="/intelligence"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

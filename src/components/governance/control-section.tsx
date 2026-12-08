@@ -31,6 +31,8 @@ import {
 } from "@/lib/api/governance";
 import { formatWhen } from "@/lib/format";
 import { readApprovalMatrix, readEntityId } from "@/lib/governance-form";
+import { governanceCopy } from "@/lib/copy/governance";
+import { shellCopy } from "@/lib/copy/shell";
 
 const APPROVAL_ROLES = ROLE_CODES.filter((code) => code !== "AUDITOR");
 
@@ -55,7 +57,7 @@ function MatrixForm({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (save.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -69,12 +71,9 @@ function MatrixForm({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Matriz de aprobación</h2>
-      <p className="text-sm">
-        PUT /governance/approval-matrix. El contrato no expone una consulta de la matriz. El perfil
-        Contador / Auditor no puede aprobar.
-      </p>
-      <Field label="Módulo">
+      <h2 className="text-lg font-semibold">{governanceCopy.matrizDeAprobacion}</h2>
+      <p className="text-sm">{governanceCopy.putGovernanceApprovalMatrixElContrato}</p>
+      <Field label={governanceCopy.modulo}>
         <select
           value={module}
           onChange={(event) => setModule(event.target.value as ApprovalModule)}
@@ -87,7 +86,7 @@ function MatrixForm({ ready }: { ready: boolean }) {
           ))}
         </select>
       </Field>
-      <Field label="Tope de aprobación automática">
+      <Field label={governanceCopy.topeDeAprobacionAutomatica}>
         <input
           value={cap}
           onChange={(event) => setCap(event.target.value)}
@@ -96,7 +95,7 @@ function MatrixForm({ ready }: { ready: boolean }) {
           className={inputClass}
         />
       </Field>
-      <Field label="Rol que aprueba por encima del tope">
+      <Field label={governanceCopy.rolQueApruebaPorEncimaDel}>
         <select
           value={role}
           onChange={(event) => setRole(event.target.value as RoleCode)}
@@ -115,7 +114,7 @@ function MatrixForm({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : "governance-session"}
         className={primaryButtonClass}
       >
-        {save.isPending ? "Enviando…" : "Guardar matriz"}
+        {save.isPending ? shellCopy.sending : governanceCopy.guardarMatriz}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -124,7 +123,7 @@ function MatrixForm({ ready }: { ready: boolean }) {
         error={save.isError ? save.error : null}
         success={
           save.isSuccess && save.data
-            ? `Matriz guardada para ${APPROVAL_MODULE_LABELS[save.data.module]}. Tope ${save.data.max_amount_auto_approval}. Rol ${ROLE_LABELS[save.data.required_role]}.`
+            ? `${governanceCopy.matrizGuardadaPara}${APPROVAL_MODULE_LABELS[save.data.module]}${governanceCopy.tope}${save.data.max_amount_auto_approval}${governanceCopy.rol}${ROLE_LABELS[save.data.required_role]}.`
             : null
         }
       />
@@ -167,10 +166,10 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Auditoría</h2>
-      <p className="text-sm">GET /governance/audit, de 20 en 20, de la finca activa.</p>
+      <h2 className="text-lg font-semibold">{governanceCopy.auditoria}</h2>
+      <p className="text-sm">{governanceCopy.getGovernanceAuditDe20En}</p>
       <form className="grid gap-2" onSubmit={filter}>
-        <Field label="Id de entidad, si quieres filtrar">
+        <Field label={governanceCopy.idDeEntidadSiQuieresFiltrar}>
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -183,19 +182,17 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
           disabled={!ready}
           aria-describedby={ready ? undefined : "governance-session"}
           className={secondaryButtonClass}
-        >
-          Filtrar auditoría
-        </button>
+        >{governanceCopy.filtrarAuditoria}</button>
         <FormError message={formError} />
       </form>
       <QueryState
         enabled={ready}
         query={audit}
         empty={audit.isSuccess && rows.length === 0}
-        emptyMessage="No hay eventos de auditoría para este filtro."
+        emptyMessage={governanceCopy.noHayEventosDeAuditoriaPara}
       >
         <p role="status">
-          {`Mostrando ${rows.length} ${rows.length === 1 ? "evento" : "eventos"}.`}
+          {`${governanceCopy.mostrando}${rows.length} ${rows.length === 1 ? "evento" : "eventos"}.`}
         </p>
         <ul className="grid gap-2">
           {rows.map((entry) => (
@@ -204,9 +201,9 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
                 {formatWhen(entry.timestamp)}. {entry.action}. {entry.entity_name} {entry.entity_id}.
               </p>
               <details className="mt-1">
-                <summary>Ver cargas</summary>
-                <Payload title="Antes" value={entry.payload_before} />
-                <Payload title="Después" value={entry.payload_after} />
+                <summary>{governanceCopy.verCargas}</summary>
+                <Payload title={governanceCopy.antes} value={entry.payload_before} />
+                <Payload title={governanceCopy.despues} value={entry.payload_after} />
               </details>
             </li>
           ))}
@@ -218,10 +215,8 @@ function AuditList({ ready, farmId }: { ready: boolean; farmId: string }) {
             onClick={() => void audit.fetchNextPage()}
             className={secondaryButtonClass}
           >
-            {audit.isFetchingNextPage ? "Cargando…" : "Cargar más"}
-          </button>
-        ) : null}
-      </QueryState>
+            {audit.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
+          </button>) : null}</QueryState>
     </section>
   );
 }
@@ -259,7 +254,7 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Conflictos pendientes</h2>
+      <h2 className="text-lg font-semibold">{governanceCopy.conflictosPendientes}</h2>
       <p className="text-sm">
         GET /governance/conflicts y POST /governance/conflicts/{"{conflict_id}"}/resolve. La misma
         clave de idempotencia cubre los reintentos de cada resolución.
@@ -268,10 +263,10 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
         enabled={ready}
         query={conflicts}
         empty={conflicts.isSuccess && rows.length === 0}
-        emptyMessage="No hay conflictos pendientes."
+        emptyMessage={governanceCopy.noHayConflictosPendientes}
       >
         <p role="status">
-          {`Mostrando ${rows.length} ${rows.length === 1 ? "conflicto" : "conflictos"}.`}
+          {`${governanceCopy.mostrando}${rows.length} ${rows.length === 1 ? "conflicto" : "conflictos"}.`}
         </p>
         <ul className="grid gap-3">
           {rows.map((conflict) => (
@@ -282,9 +277,9 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
               </p>
               <p className="break-all">Cliente {conflict.client_id}.</p>
               <details>
-                <summary>Ver cargas</summary>
-                <Payload title="Cliente" value={conflict.client_payload} />
-                <Payload title="Servidor" value={conflict.server_payload} />
+                <summary>{governanceCopy.verCargas}</summary>
+                <Payload title={governanceCopy.cliente} value={conflict.client_payload} />
+                <Payload title={governanceCopy.servidor} value={conflict.server_payload} />
               </details>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -292,17 +287,13 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
                   disabled={!ready || resolve.isPending}
                   onClick={() => resolveWith(conflict.id, "CLIENT")}
                   className={primaryButtonClass}
-                >
-                  Quedarse con el cliente
-                </button>
+                >{governanceCopy.quedarseConElCliente}</button>
                 <button
                   type="button"
                   disabled={!ready || resolve.isPending}
                   onClick={() => resolveWith(conflict.id, "SERVER")}
                   className={secondaryButtonClass}
-                >
-                  Quedarse con el servidor
-                </button>
+                >{governanceCopy.quedarseConElServidor}</button>
               </div>
             </li>
           ))}
@@ -314,17 +305,15 @@ function ConflictList({ ready, farmId }: { ready: boolean; farmId: string }) {
             onClick={() => void conflicts.fetchNextPage()}
             className={secondaryButtonClass}
           >
-            {conflicts.isFetchingNextPage ? "Cargando…" : "Cargar más"}
-          </button>
-        ) : null}
-      </QueryState>
+            {conflicts.isFetchingNextPage ? shellCopy.loadingMore : shellCopy.loadMore}
+          </button>) : null}</QueryState>
       <MutationNotice
         pending={resolve.isPending}
         paused={resolve.isPaused}
         error={resolve.isError ? resolve.error : null}
         success={
           resolve.isSuccess && resolve.data
-            ? `Conflicto resuelto: ${CONFLICT_STATUS_LABELS[resolve.data.status]}.`
+            ? `${governanceCopy.conflictoResuelto}${CONFLICT_STATUS_LABELS[resolve.data.status]}.`
             : null
         }
       />
@@ -341,7 +330,7 @@ function Payload({ title, value }: { title: string; value: Record<string, unknow
           {JSON.stringify(value, null, 2)}
         </pre>
       ) : (
-        <p>Sin carga.</p>
+        <p>{governanceCopy.sinCarga}</p>
       )}
     </div>
   );

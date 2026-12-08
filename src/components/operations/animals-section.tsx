@@ -30,16 +30,15 @@ import {
 import { readAnimalCreate, readAnimalStatus } from "@/lib/operations-form";
 import { formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { operationsCopy } from "@/lib/copy/operations";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "operations-session";
 
 export function AnimalsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        Animales de la finca. La especie tiene que ser un catálogo ESPECIE activo. La unidad, si la
-        indicas, tiene que ser de esta finca. El alta queda activo.
-      </p>
+      <p className="text-sm">{operationsCopy.animalesDeLaFincaLaEspecie}</p>
       <AnimalList ready={ready} farmId={farmId} />
       <AnimalForm ready={ready} farmId={farmId} />
       <StatusForm ready={ready} farmId={farmId} />
@@ -68,7 +67,7 @@ function AnimalList({ ready, farmId }: { ready: boolean; farmId: string }) {
     if (!ready || animals.isFetching) return;
     const next = draft.trim();
     if (next && !isUuid(next)) {
-      setFormError("La unidad debe ser un UUID");
+      setFormError(operationsCopy.laUnidadDebeSerUnUuid);
       return;
     }
     const normalized = next ? next.toLowerCase() : undefined;
@@ -79,10 +78,10 @@ function AnimalList({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Consulta</h2>
-      <p className="text-sm">GET /operations/animals, de 20 en 20. El filtro por unidad es opcional.</p>
+      <h2 className="text-lg font-semibold">{operationsCopy.consulta}</h2>
+      <p className="text-sm">{operationsCopy.getOperationsAnimalsDe20En}</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Id de la unidad, si quieres filtrar">
+        <Field label={operationsCopy.idDeLaUnidadSiQuieres}>
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
         <button
@@ -91,7 +90,7 @@ function AnimalList({ ready, farmId }: { ready: boolean; farmId: string }) {
           aria-describedby={ready ? undefined : SESSION}
           className={secondaryButtonClass}
         >
-          {animals.isFetching ? "Consultando…" : "Consultar animales"}
+          {animals.isFetching ? shellCopy.loading : operationsCopy.consultarAnimales}
         </button>
         <FormError message={formError} />
       </form>
@@ -100,15 +99,15 @@ function AnimalList({ ready, farmId }: { ready: boolean; farmId: string }) {
         sessionId={SESSION}
         query={animals}
         count={rows.length}
-        one="animal"
-        many="animales"
-        emptyMessage="No hay animales para este filtro."
+        one={operationsCopy.animal}
+        many={operationsCopy.animales}
+        emptyMessage={operationsCopy.noHayAnimalesParaEsteFiltro}
       >
         <ul className="grid gap-2">
           {rows.map((item) => (
             <li key={item.id} className="break-all text-sm">
               <span className="font-semibold">{item.identifier}</span>
-              {`. ${item.species_name}. ${SEX_LABELS[item.sex]}. ${STATUS_LABELS[item.status]}. ${item.unit_name ? `Unidad ${item.unit_name}.` : "Sin unidad."} ${formatWhen(item.created_at)}. Id ${item.id}.`}
+              {`. ${item.species_name}. ${SEX_LABELS[item.sex]}. ${STATUS_LABELS[item.status]}. ${item.unit_name ? `${operationsCopy.unidad}${item.unit_name}.` : operationsCopy.sinUnidad} ${formatWhen(item.created_at)}${operationsCopy.id}${item.id}.`}
             </li>
           ))}
         </ul>
@@ -131,7 +130,7 @@ function AnimalForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -149,18 +148,18 @@ function AnimalForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Alta</h2>
-      <p className="text-sm">POST /operations/animals. Si no se confirma, el reintento manual usa la misma clave.</p>
-      <Field label="Id de la especie">
+      <h2 className="text-lg font-semibold">{operationsCopy.alta}</h2>
+      <p className="text-sm">{operationsCopy.postOperationsAnimalsSiNoSe}</p>
+      <Field label={operationsCopy.idDeLaEspecie}>
         <input value={speciesId} onChange={(event) => setSpeciesId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id de la unidad, si aplica">
+      <Field label={operationsCopy.idDeLaUnidadSiAplica}>
         <input value={unitId} onChange={(event) => setUnitId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Identificador">
+      <Field label={operationsCopy.identificador}>
         <input value={identifier} onChange={(event) => setIdentifier(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Sexo">
+      <Field label={operationsCopy.sexo}>
         <select value={sex} onChange={(event) => setSex(event.target.value as AnimalSex)} className={inputClass}>
           {ANIMAL_SEXES.map((item) => (
             <option key={item} value={item}>
@@ -175,14 +174,14 @@ function AnimalForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar animal"}
+        {create.isPending ? shellCopy.sending : operationsCopy.registrarAnimal}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={create.isPending}
         paused={create.isPaused}
         error={create.isError ? create.error : null}
-        success={created ? `Animal registrado: ${created.identifier}. Id ${created.id}.` : null}
+        success={created ? `${operationsCopy.animalRegistrado}${created.identifier}${operationsCopy.id}${created.id}.` : null}
       />
     </form>
   );
@@ -204,11 +203,11 @@ function StatusForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (update.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
-      if (!isUuid(animalId)) throw new Error("El animal debe ser un UUID");
+      if (!isUuid(animalId)) throw new Error(operationsCopy.elAnimalDebeSerUnUuid);
       const parsed = readAnimalStatus({ status, reason });
       setFormError(null);
       update.mutate(
@@ -226,15 +225,15 @@ function StatusForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Salida del inventario</h2>
+      <h2 className="text-lg font-semibold">{operationsCopy.salidaDelInventario}</h2>
       <p className="text-sm">
         POST /operations/animals/{"{animal_id}"}/status. El contrato no vuelve a dejar el animal
         activo. Si no se confirma, el reintento manual usa la misma clave.
       </p>
-      <Field label="Id del animal">
+      <Field label={operationsCopy.idDelAnimal}>
         <input value={animalId} onChange={(event) => setAnimalId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Estado">
+      <Field label={operationsCopy.estado}>
         <select value={status} onChange={(event) => setStatus(event.target.value as LeavingStatus)} className={inputClass}>
           {LEAVING_STATUSES.map((item) => (
             <option key={item} value={item}>
@@ -243,7 +242,7 @@ function StatusForm({ ready, farmId }: { ready: boolean; farmId: string }) {
           ))}
         </select>
       </Field>
-      <Field label="Motivo">
+      <Field label={operationsCopy.motivo}>
         <input value={reason} onChange={(event) => setReason(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -252,7 +251,7 @@ function StatusForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {update.isPending ? "Enviando…" : "Cambiar estado"}
+        {update.isPending ? shellCopy.sending : operationsCopy.cambiarEstado}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -261,7 +260,7 @@ function StatusForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={update.isError ? update.error : null}
         success={
           updated
-            ? `Estado actualizado: ${updated.identifier}. ${STATUS_LABELS[updated.status]}.`
+            ? `${operationsCopy.estadoActualizado}${updated.identifier}. ${STATUS_LABELS[updated.status]}.`
             : null
         }
       />

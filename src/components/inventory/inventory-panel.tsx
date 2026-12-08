@@ -1,25 +1,26 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { CatalogSection } from "./catalog-section";
 import { KardexSection } from "./kardex-section";
 import { PurchasesSection } from "./purchases-section";
 import { StockSection } from "./stock-section";
 
 const SECTIONS = [
-  { id: "catalogos", label: "Catálogos" },
-  { id: "existencias", label: "Existencias" },
-  { id: "compras", label: "Compras y abonos" },
-  { id: "kardex", label: "Egresos y kárdex" },
+  { id: "catalogos", label: shellCopy.catalogs },
+  { id: "existencias", label: shellCopy.stock },
+  { id: "compras", label: shellCopy.purchases },
+  { id: "kardex", label: shellCopy.kardex },
 ] as const;
 
 export function InventoryPanel() {
   return (
     <WorkspacePanel
-      title="Inventario"
-      description="Bodega, existencias, compras y kárdex de la finca activa. Cada sección consulta solo cuando la abres y hace falta un dato."
+      title={shellCopy.inventory}
+      description={shellCopy.inventoryDescription}
       sessionId="inventory-session"
-      navLabel="Secciones de inventario"
+      navLabel={shellCopy.inventoryNav}
       basePath="/inventory"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

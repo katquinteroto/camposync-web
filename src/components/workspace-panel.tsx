@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { shellCopy } from "@/lib/copy/shell";
 import type { ReactNode } from "react";
 import { useSession } from "@/providers";
 
@@ -42,8 +43,8 @@ export function WorkspacePanel({
         <p className="mt-2 text-base">{description}</p>
       </header>
       <p id={sessionId} role="status">
-        {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
-        {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
+        {farmId ? shellCopy.activeFarmSentence(farmId) : shellCopy.noFarm}{" "}
+        {session?.accessToken ? shellCopy.tokenStored : shellCopy.noToken}
       </p>
       <nav aria-label={navLabel} className="flex flex-wrap gap-2">
         {sections.map((item) => {

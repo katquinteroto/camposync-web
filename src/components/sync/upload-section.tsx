@@ -14,6 +14,8 @@ import { useWrite } from "@/components/use-write";
 import { isApiError, describeApiError } from "@/lib/api/errors";
 import { createUploadUrl } from "@/lib/api/sync";
 import { readUploadUrl } from "@/lib/sync-form";
+import { syncCopy } from "@/lib/copy/sync";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "sync-session";
 
@@ -31,7 +33,7 @@ export function UploadSection({ ready }: { ready: boolean }) {
     event.preventDefault();
     if (upload.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -45,21 +47,18 @@ export function UploadSection({ ready }: { ready: boolean }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Subida</h2>
-      <p className="text-sm">
-        POST /sync/media/upload-url. Pide una URL firmada para un archivo. El contrato no sube el
-        archivo. El botón queda bloqueado mientras el pedido está en curso. Un reintento crea otra URL.
-      </p>
-      <Field label="Nombre del archivo">
+      <h2 className="text-lg font-semibold">{syncCopy.subida}</h2>
+      <p className="text-sm">{syncCopy.postSyncMediaUploadUrlPide}</p>
+      <Field label={syncCopy.nombreDelArchivo}>
         <input value={fileName} onChange={(event) => setFileName(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Tipo MIME">
-        <input value={mimeType} onChange={(event) => setMimeType(event.target.value)} autoComplete="off" placeholder="image/jpeg" className={inputClass} />
+      <Field label={syncCopy.tipoMime}>
+        <input value={mimeType} onChange={(event) => setMimeType(event.target.value)} autoComplete="off" placeholder={syncCopy.imageJpeg} className={inputClass} />
       </Field>
-      <Field label="Tipo de entidad">
+      <Field label={syncCopy.tipoDeEntidad}>
         <input value={entityType} onChange={(event) => setEntityType(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id de la entidad">
+      <Field label={syncCopy.idDeLaEntidad}>
         <input value={entityId} onChange={(event) => setEntityId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -68,14 +67,14 @@ export function UploadSection({ ready }: { ready: boolean }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {upload.isPending ? "Enviando…" : "Pedir URL"}
+        {upload.isPending ? shellCopy.sending : syncCopy.pedirUrl}
       </button>
       <FormError message={formError} />
       <MutationNotice
         pending={upload.isPending}
         paused={upload.isPaused}
         error={doubt ? null : upload.isError ? upload.error : null}
-        success={created ? `URL lista. Vence en ${created.expires_in} segundos.` : null}
+        success={created ? `${syncCopy.urlListaVenceEn}${created.expires_in}${syncCopy.segundos}` : null}
       />
       {created ? (
         <p className="break-all text-sm">
@@ -85,13 +84,11 @@ export function UploadSection({ ready }: { ready: boolean }) {
       {doubt ? (
         <p className="text-sm text-red-800" role="alert">
           {describeApiError(upload.error)} {doubt}
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
 function uploadDoubt(error: unknown): string | null {
   if (!isApiError(error) || error.kind !== "network") return null;
-  return "No se pudo confirmar si la URL ya se creó. Un reintento crea otra.";
+  return syncCopy.noSePudoConfirmarSiLa;
 }

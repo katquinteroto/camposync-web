@@ -20,16 +20,15 @@ import {
 import { isApiError, describeApiError } from "@/lib/api/errors";
 import { readDisbursementCreate, readDisbursementId } from "@/lib/finance-form";
 import { formatDate, formatWhen } from "@/lib/format";
+import { financeCopy } from "@/lib/copy/finance";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "finance-session";
 
 export function DisbursementsSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <div className="grid gap-4">
-      <p className="text-sm">
-        El contrato registra un pago a un contrato de la finca y permite liberar uno retenido. No hay
-        listado de desembolsos: queda el que acabas de enviar.
-      </p>
+      <p className="text-sm">{financeCopy.elContratoRegistraUnPagoA}</p>
       <DisbursementForm ready={ready} farmId={farmId} />
       <ReleaseForm ready={ready} farmId={farmId} />
     </div>
@@ -51,7 +50,7 @@ function DisbursementForm({ ready, farmId }: { ready: boolean; farmId: string })
     event.preventDefault();
     if (create.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -70,25 +69,21 @@ function DisbursementForm({ ready, farmId }: { ready: boolean; farmId: string })
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Pago</h2>
-      <p className="text-sm">
-        POST /finance/disbursements. Exige una tarifa vigente en esa fecha. Si la finca tiene
-        sincronización pendiente, el pago queda retenido y el saldo no se mueve. Si no se confirma, el
-        reintento manual usa la misma clave.
-      </p>
-      <Field label="Id de la cuenta">
+      <h2 className="text-lg font-semibold">{financeCopy.pago}</h2>
+      <p className="text-sm">{financeCopy.postFinanceDisbursementsExigeUnaTarifa}</p>
+      <Field label={financeCopy.idDeLaCuenta}>
         <input value={accountId} onChange={(event) => setAccountId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Id del contrato">
+      <Field label={financeCopy.idDelContrato}>
         <input value={contractId} onChange={(event) => setContractId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Monto">
+      <Field label={financeCopy.monto}>
         <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <Field label="Fecha">
+      <Field label={financeCopy.fecha}>
         <input type="date" value={occurredOn} onChange={(event) => setOccurredOn(event.target.value)} className={inputClass} />
       </Field>
-      <Field label="Referencia, si aplica">
+      <Field label={financeCopy.referenciaSiAplica}>
         <input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -97,7 +92,7 @@ function DisbursementForm({ ready, farmId }: { ready: boolean; farmId: string })
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {create.isPending ? "Enviando…" : "Registrar desembolso"}
+        {create.isPending ? shellCopy.sending : financeCopy.registrarDesembolso}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -106,17 +101,15 @@ function DisbursementForm({ ready, farmId }: { ready: boolean; farmId: string })
         error={create.isError ? create.error : null}
         success={
           created
-            ? `Desembolso ${created.amount} ${created.currency}. ${DISBURSEMENT_STATUS_LABELS[created.status]}. ${formatDate(created.occurred_on)}. Id ${created.id}.`
+            ? `${financeCopy.desembolso}${created.amount} ${created.currency}. ${DISBURSEMENT_STATUS_LABELS[created.status]}. ${formatDate(created.occurred_on)}${financeCopy.id}${created.id}.`
             : null
         }
       />
       {created ? (
         <p className="break-all text-sm">
-          {created.balance_after ? `Saldo ${created.balance_after}. ` : "Sin movimiento de saldo. "}
+          {created.balance_after ? `${financeCopy.saldo2}${created.balance_after}. ` : financeCopy.sinMovimientoDeSaldo}
           {formatWhen(created.created_at)}.
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
@@ -134,7 +127,7 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
     event.preventDefault();
     if (release.isPending) return;
     if (!ready) {
-      setFormError("Falta el token o la finca activa.");
+      setFormError(shellCopy.missingSession);
       return;
     }
     try {
@@ -156,13 +149,13 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   return (
     <form className={cardClass} onSubmit={submit}>
-      <h2 className="text-lg font-semibold">Liberar retenido</h2>
+      <h2 className="text-lg font-semibold">{financeCopy.liberarRetenido}</h2>
       <p className="text-sm">
         POST /finance/disbursements/{"{disbursement_id}"}/release. Solo aplica si sigue retenido. El
         botón queda bloqueado mientras el envío está en curso. Si la red falla después de enviarlo, o
         el API responde 409, no des por hecho que no se liberó: no hay un listado para comprobarlo.
       </p>
-      <Field label="Id del desembolso">
+      <Field label={financeCopy.idDelDesembolso}>
         <input value={disbursementId} onChange={(event) => setDisbursementId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
       <button
@@ -171,7 +164,7 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         aria-describedby={ready ? undefined : SESSION}
         className={primaryButtonClass}
       >
-        {release.isPending ? "Enviando…" : "Liberar desembolso"}
+        {release.isPending ? shellCopy.sending : financeCopy.liberarDesembolso}
       </button>
       <FormError message={formError} />
       <MutationNotice
@@ -180,26 +173,24 @@ function ReleaseForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         error={doubt ? null : release.isError ? release.error : null}
         success={
           released
-            ? `Desembolso liberado. ${DISBURSEMENT_STATUS_LABELS[released.status]}. Id ${released.id}.`
+            ? `${financeCopy.desembolsoLiberado}${DISBURSEMENT_STATUS_LABELS[released.status]}${financeCopy.id}${released.id}.`
             : null
         }
       />
       {doubt ? (
         <p className="text-sm text-red-800" role="alert">
           {describeApiError(release.error)} {doubt}
-        </p>
-      ) : null}
-    </form>
+        </p>) : null}</form>
   );
 }
 
 function releaseDoubt(error: unknown): string | null {
   if (!isApiError(error)) return null;
   if (error.status === 409) {
-    return "Puede que la liberación ya se haya aplicado. Revisa los movimientos de la cuenta.";
+    return financeCopy.puedeQueLaLiberacionYaSe;
   }
   if (error.kind === "network") {
-    return "No se pudo confirmar si la liberación llegó al API. Si la repites y el desembolso ya no está retenido, la respuesta es 409. Revisa los movimientos de la cuenta.";
+    return financeCopy.noSePudoConfirmarSiLa;
   }
   return null;
 }

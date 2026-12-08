@@ -1,25 +1,26 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { AccountsSection } from "./accounts-section";
 import { DisbursementsSection } from "./disbursements-section";
 import { MovementsSection } from "./movements-section";
 import { TransfersSection } from "./transfers-section";
 
 const SECTIONS = [
-  { id: "cuentas", label: "Cuentas" },
-  { id: "movimientos", label: "Movimientos" },
-  { id: "transferencias", label: "Transferencias" },
-  { id: "desembolsos", label: "Desembolsos" },
+  { id: "cuentas", label: shellCopy.accounts },
+  { id: "movimientos", label: shellCopy.movements },
+  { id: "transferencias", label: shellCopy.transfers },
+  { id: "desembolsos", label: shellCopy.disbursements },
 ] as const;
 
 export function FinancePanel() {
   return (
     <WorkspacePanel
-      title="Finanzas"
-      description="Cuentas, movimientos, transferencias y desembolsos de la finca activa. Cada sección consulta solo cuando la abres."
+      title={shellCopy.finance}
+      description={shellCopy.financeDescription}
       sessionId="finance-session"
-      navLabel="Secciones de finanzas"
+      navLabel={shellCopy.financeNav}
       basePath="/finance"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

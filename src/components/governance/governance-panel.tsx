@@ -1,25 +1,26 @@
 "use client";
 
 import { WorkspacePanel } from "@/components/workspace-panel";
+import { shellCopy } from "@/lib/copy/shell";
 import { ControlSection } from "./control-section";
 import { ContractsSection } from "./contracts-section";
 import { FarmsSection } from "./farms-section";
 import { RolesSection } from "./roles-section";
 
 const SECTIONS = [
-  { id: "fincas", label: "Fincas" },
-  { id: "roles", label: "Roles y permisos" },
-  { id: "contratos", label: "Contratos y tarifas" },
-  { id: "control", label: "Aprobación, auditoría y conflictos" },
+  { id: "fincas", label: shellCopy.farms },
+  { id: "roles", label: shellCopy.roles },
+  { id: "contratos", label: shellCopy.contracts },
+  { id: "control", label: shellCopy.control },
 ] as const;
 
 export function GovernancePanel() {
   return (
     <WorkspacePanel
-      title="Gobernanza"
-      description="Fincas, roles, contratos, aprobación y conflictos de la finca activa. Cada sección consulta solo cuando la abres."
+      title={shellCopy.governance}
+      description={shellCopy.governanceDescription}
       sessionId="governance-session"
-      navLabel="Secciones de gobernanza"
+      navLabel={shellCopy.governanceNav}
       basePath="/governance"
       sections={SECTIONS}
       renderSection={(section, ready, farmId) => (

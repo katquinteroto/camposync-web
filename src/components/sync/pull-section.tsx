@@ -21,6 +21,8 @@ import {
 import { readPullCursor } from "@/lib/sync-form";
 import { formatWhen, yesNo } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";
+import { syncCopy } from "@/lib/copy/sync";
+import { shellCopy } from "@/lib/copy/shell";
 
 const SESSION = "sync-session";
 
@@ -59,7 +61,7 @@ export function PullSection({ ready, farmId }: { ready: boolean; farmId: string 
     event.preventDefault();
     if (!ready || pull.isFetching) return;
     if (farmId.trim().length > 64) {
-      setFormError("La finca de la consulta admite hasta 64 caracteres.");
+      setFormError(syncCopy.laFincaDeLaConsultaAdmite);
       return;
     }
     try {
@@ -74,18 +76,15 @@ export function PullSection({ ready, farmId }: { ready: boolean; farmId: string 
 
   return (
     <section className={cardClass}>
-      <h2 className="text-lg font-semibold">Recibir</h2>
-      <p className="text-sm">
-        GET /sync/pull. El cursor es last_sync_timestamp y la finca de la consulta es la activa. Cada
-        página trae hasta 20 cambios. Si hay más, se repite el corte que devolvió el servidor.
-      </p>
+      <h2 className="text-lg font-semibold">{syncCopy.recibir}</h2>
+      <p className="text-sm">{syncCopy.getSyncPullElCursorEs}</p>
       <form className="grid gap-2" onSubmit={consult}>
-        <Field label="Cursor">
+        <Field label={syncCopy.cursor}>
           <input
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             autoComplete="off"
-            placeholder="2026-01-01T00:00:00Z"
+            placeholder={syncCopy.n20260101t000000z}
             className={inputClass}
           />
         </Field>
@@ -95,39 +94,33 @@ export function PullSection({ ready, farmId }: { ready: boolean; farmId: string 
           aria-describedby={ready ? undefined : SESSION}
           className={secondaryButtonClass}
         >
-          {pull.isFetching ? "Consultando…" : "Recibir cambios"}
+          {pull.isFetching ? shellCopy.loading : syncCopy.recibirCambios}
         </button>
       </form>
       <FormError message={formError} />
       {farmTooLong ? (
-        <p className="text-sm text-red-800" role="alert">
-          La finca de la consulta admite hasta 64 caracteres.
-        </p>
-      ) : cursor === null ? (
-        <p role="status">
-          {ready ? "Indica el cursor para recibir los cambios." : "Falta el token o la finca activa."}
+        <p className="text-sm text-red-800" role="alert">{syncCopy.laFincaDeLaConsultaAdmite}</p>) : cursor === null ? (<p role="status">
+          {ready ? syncCopy.indicaElCursorParaRecibirLos : shellCopy.missingSession}
         </p>
       ) : (
       <QueryState
         enabled={ready}
         query={pull}
         empty={pull.isSuccess && count === 0}
-        emptyMessage="No hay cambios después de ese cursor."
+        emptyMessage={syncCopy.noHayCambiosDespuesDeEse}
       >
         <p role="status">
           {pull.isFetching && !pull.isLoading
-            ? "Consultando…"
-            : `Mostrando ${count} ${count === 1 ? "cambio" : "cambios"}.`}
+            ? shellCopy.loading
+            : shellCopy.showing(count, syncCopy.cambio, syncCopy.cambios)}
         </p>
         {cut ? (
           <p className="break-all text-sm" role="status">
-            Corte {cut}. {formatWhen(cut)}.{" "}
+            {syncCopy.corteActual} {cut}. {formatWhen(cut)}.{" "}
             {more
-              ? "Hay más páginas con este mismo corte."
-              : "No hay más páginas. Ese corte es el próximo cursor."}
-          </p>
-        ) : null}
-        <div className="grid gap-3">
+              ? syncCopy.hayMasPaginasConEsteMismo
+              : syncCopy.noHayMasPaginasEseCorte}
+          </p>) : null}<div className="grid gap-3">
           {groups.map((group) => (
             <section key={group.name} className="grid gap-2">
               <h3 className="text-base font-semibold">{group.name}</h3>
@@ -149,10 +142,8 @@ export function PullSection({ ready, farmId }: { ready: boolean; farmId: string 
             onClick={() => void pull.fetchNextPage()}
             className={secondaryButtonClass}
           >
-            {pull.isFetching ? "Cargando…" : "Cargar más"}
-          </button>
-        ) : null}
-      </QueryState>
+            {pull.isFetching ? shellCopy.loadingMore : shellCopy.loadMore}
+          </button>) : null}</QueryState>
       )}
     </section>
   );
@@ -163,9 +154,9 @@ function RecordLine({ row }: { row: SyncRecord }) {
   return (
     <>
       <span className="font-semibold">{SYNC_ACTION_LABELS[row.action]}</span>
-      {`. Cliente ${row.client_id}. Versión ${row.version}. Borrado: ${yesNo(row.deleted)}. `}
-      {`Cliente ${formatWhen(row.client_timestamp)}. Servidor ${formatWhen(row.server_updated_at)}. `}
-      {payload === "{}" ? "Carga vacía." : `Carga ${payload}.`}
+      {`${syncCopy.cliente}${row.client_id}${syncCopy.version}${row.version}${syncCopy.borrado}${yesNo(row.deleted)}. `}
+      {`${syncCopy.cliente2}${formatWhen(row.client_timestamp)}${syncCopy.servidor}${formatWhen(row.server_updated_at)}. `}
+      {payload === "{}" ? syncCopy.cargaVacia : `${syncCopy.carga}${payload}.`}
     </>
   );
 }
