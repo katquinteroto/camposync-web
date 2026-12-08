@@ -13,12 +13,14 @@ import {
 } from "@/components/api-state";
 import { INVENTORY_PAGE_SIZE, UNIT_LABELS, readStock } from "@/lib/api/inventory";
 import { readWarehouseId } from "@/lib/inventory-form";
+import { slowReadOptions } from "@/providers/query-provider";
 
 export function StockSection({ ready, farmId }: { ready: boolean; farmId: string }) {
   const [draft, setDraft] = useState("");
   const [warehouseId, setWarehouseId] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const stock = useInfiniteQuery({
+    ...slowReadOptions,
     queryKey: ["inventory", farmId, "stock", warehouseId],
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
@@ -57,7 +59,12 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
         <Field label="Id de la bodega">
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "inventory-session"}
+          className={secondaryButtonClass}
+        >
           Consultar existencias
         </button>
         <FormError message={formError} />
@@ -69,7 +76,12 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
           empty={stock.isSuccess && rows.length === 0}
           emptyMessage="Esta bodega no tiene existencias."
         >
-          <ul className="grid gap-2" role="status" aria-live="polite">
+          <p role="status">
+            {stock.isFetchingNextPage
+              ? "Cargando más existencias."
+              : `Mostrando ${rows.length} existencias.`}
+          </p>
+          <ul className="grid gap-2">
             {rows.map((item) => (
               <li key={item.product_id} className="break-words text-sm">
                 <span className="font-semibold">{item.product_name}</span>
@@ -86,7 +98,8 @@ export function StockSection({ ready, farmId }: { ready: boolean; farmId: string
           {stock.hasNextPage ? (
             <button
               type="button"
-              disabled={stock.isFetchingNextPage}
+              disabled={!ready || stock.isFetchingNextPage}
+              aria-describedby={ready ? undefined : "inventory-session"}
               onClick={() => void stock.fetchNextPage()}
               className={secondaryButtonClass}
             >

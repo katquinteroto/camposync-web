@@ -38,7 +38,7 @@ export function InventoryPanel() {
           la abres y hace falta un dato.
         </p>
       </header>
-      <p role="status">
+      <p id="inventory-session" role="status">
         {farmId ? `Finca activa: ${farmId}.` : "Sin finca activa."}{" "}
         {session?.accessToken ? "Token guardado en este navegador." : "Sin token."}
       </p>

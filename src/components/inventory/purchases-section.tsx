@@ -148,7 +148,12 @@ function InvoiceForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         </button>
       </div>
       <p role="status">{total ? `Total que se enviará: ${total}.` : "El total se calcula al completar los ítems."}</p>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Registrar factura"}
       </button>
       <FormError message={formError} />
@@ -219,7 +224,12 @@ function PaymentForm({ ready }: { ready: boolean }) {
       <Field label="Referencia, si aplica">
         <input value={reference} onChange={(event) => setReference(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Registrar abono"}
       </button>
       <FormError message={formError} />

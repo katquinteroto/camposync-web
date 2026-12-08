@@ -21,6 +21,7 @@ import {
   readKardex,
 } from "@/lib/api/inventory";
 import { formatWhen } from "@/lib/format";
+import { slowReadOptions } from "@/providers/query-provider";
 import {
   readOptionalProductId,
   readOutflowCreate,
@@ -82,7 +83,10 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
   return (
     <form className={cardClass} onSubmit={submit}>
       <h2 className="text-lg font-semibold">Egreso por consumo</h2>
-      <p className="text-sm">POST /inventory/movements/outflow. La clave de idempotencia se reutiliza si la red reintenta.</p>
+      <p className="text-sm">
+        POST /inventory/movements/outflow. Si el envío no se confirma, el reintento manual usa la misma
+        clave.
+      </p>
       <Field label="Id de la bodega">
         <input value={warehouseId} onChange={(event) => setWarehouseId(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
@@ -139,7 +143,12 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
           Añadir línea
         </button>
       </div>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Registrar egreso"}
       </button>
       <FormError message={formError} />
@@ -150,7 +159,7 @@ function OutflowForm({ ready, farmId }: { ready: boolean; farmId: string }) {
         success={created ? `Egreso registrado. ${created.movements.length} movimientos.` : null}
       />
       {created ? (
-        <ul className="grid gap-1 text-sm" role="status">
+        <ul className="grid gap-1 text-sm">
           {created.movements.map((movement) => (
             <li key={movement.id}>
               {MOVEMENT_LABELS[movement.movement_type]}. Cantidad {movement.quantity}. Existencia{" "}
@@ -170,6 +179,7 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
   const [productId, setProductId] = useState<string | undefined>(undefined);
   const [formError, setFormError] = useState<string | null>(null);
   const kardex = useInfiniteQuery({
+    ...slowReadOptions,
     queryKey: ["inventory", farmId, "kardex", warehouseId, productId ?? ""],
     initialPageParam: 0,
     queryFn: ({ pageParam, signal }) =>
@@ -211,7 +221,12 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
         <Field label="Id del insumo, si quieres filtrar">
           <input value={productDraft} onChange={(event) => setProductDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "inventory-session"}
+          className={secondaryButtonClass}
+        >
           Consultar kárdex
         </button>
         <FormError message={formError} />
@@ -223,7 +238,12 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           empty={kardex.isSuccess && rows.length === 0}
           emptyMessage="No hay movimientos para este filtro."
         >
-          <ul className="grid gap-2 text-sm" role="status" aria-live="polite">
+          <p role="status">
+            {kardex.isFetchingNextPage
+              ? "Cargando más movimientos."
+              : `Mostrando ${rows.length} movimientos.`}
+          </p>
+          <ul className="grid gap-2 text-sm">
             {rows.map((entry) => (
               <li key={entry.id} className="break-words">
                 {formatWhen(entry.created_at)}. {MOVEMENT_LABELS[entry.movement_type]}. Cantidad{" "}
@@ -235,7 +255,8 @@ function KardexHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           {kardex.hasNextPage ? (
             <button
               type="button"
-              disabled={kardex.isFetchingNextPage}
+              disabled={!ready || kardex.isFetchingNextPage}
+              aria-describedby={ready ? undefined : "inventory-session"}
               onClick={() => void kardex.fetchNextPage()}
               className={secondaryButtonClass}
             >

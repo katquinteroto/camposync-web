@@ -73,7 +73,12 @@ function CategoryForm({ ready }: { ready: boolean }) {
       <Field label="Descripción, si aplica">
         <input value={description} onChange={(event) => setDescription(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Crear categoría"}
       </button>
       <FormError message={formError} />
@@ -151,7 +156,12 @@ function ProductForm({ ready }: { ready: boolean }) {
       <Field label="Mínimo de stock">
         <input value={minStock} onChange={(event) => setMinStock(event.target.value)} inputMode="decimal" autoComplete="off" className={inputClass} />
       </Field>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Crear insumo"}
       </button>
       <FormError message={formError} />
@@ -202,7 +212,12 @@ function WarehouseForm({ ready }: { ready: boolean }) {
       <Field label="Ubicación, si aplica">
         <input value={location} onChange={(event) => setLocation(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "inventory-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Crear bodega"}
       </button>
       <FormError message={formError} />
