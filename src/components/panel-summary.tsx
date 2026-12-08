@@ -89,7 +89,10 @@ export function PanelSummary() {
           empty={conflicts.isSuccess && (conflicts.data?.length ?? 0) === 0}
           emptyMessage="Sin conflictos pendientes."
         >
-          <ul className="grid gap-2 text-sm" role="status" aria-live="polite">
+          <p role="status">
+            {`Mostrando ${conflicts.data?.length ?? 0} ${conflicts.data?.length === 1 ? "conflicto" : "conflictos"}.`}
+          </p>
+          <ul className="grid gap-2 text-sm">
             {conflicts.data?.map((conflict) => (
               <li key={conflict.id}>
                 {conflict.entity_name}. {formatWhen(conflict.created_at)}.
@@ -109,7 +112,10 @@ export function PanelSummary() {
           empty={audit.isSuccess && (audit.data?.length ?? 0) === 0}
           emptyMessage="Sin eventos de auditoría."
         >
-          <ul className="grid gap-2 text-sm" role="status" aria-live="polite">
+          <p role="status">
+            {`Mostrando ${audit.data?.length ?? 0} ${audit.data?.length === 1 ? "evento" : "eventos"}.`}
+          </p>
+          <ul className="grid gap-2 text-sm">
             {audit.data?.map((entry) => (
               <li key={entry.id}>
                 {formatWhen(entry.timestamp)}. {entry.action}. {entry.entity_name}.

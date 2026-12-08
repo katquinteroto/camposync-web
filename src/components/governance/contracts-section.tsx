@@ -48,7 +48,10 @@ export function ContractsSection({ ready, farmId }: { ready: boolean; farmId: st
           empty={vigencia.isSuccess && rows.length === 0}
           emptyMessage="No hay contratos para esta finca."
         >
-          <ul className="grid gap-2" role="status" aria-live="polite">
+          <p role="status">
+            {`Mostrando ${rows.length} ${rows.length === 1 ? "contrato" : "contratos"}.`}
+          </p>
+          <ul className="grid gap-2">
             {rows.map((item) => (
               <li key={item.contract_id} className="break-words text-sm">
                 <span className="font-semibold">{CONTRACT_STATUS_LABELS[item.status]}</span>
@@ -209,7 +212,12 @@ function ContractCreate({ ready, farmId }: { ready: boolean; farmId: string }) {
           Añadir excepción
         </button>
       </div>
-      <button type="submit" disabled={create.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || create.isPending}
+        aria-describedby={ready ? undefined : "governance-session"}
+        className={primaryButtonClass}
+      >
         {create.isPending ? "Enviando…" : "Crear contrato"}
       </button>
       <FormError message={formError} />
@@ -280,7 +288,12 @@ function RateUpdate({ ready, farmId }: { ready: boolean; farmId: string }) {
       <Field label="Motivo, si aplica">
         <input value={reason} onChange={(event) => setReason(event.target.value)} autoComplete="off" className={inputClass} />
       </Field>
-      <button type="submit" disabled={update.isPending} className={primaryButtonClass}>
+      <button
+        type="submit"
+        disabled={!ready || update.isPending}
+        aria-describedby={ready ? undefined : "governance-session"}
+        className={primaryButtonClass}
+      >
         {update.isPending ? "Enviando…" : "Guardar tarifa"}
       </button>
       <FormError message={formError} />
@@ -320,6 +333,7 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
 
   function consult(event: FormEvent) {
     event.preventDefault();
+    if (!ready) return;
     try {
       const next = readContractId(draft);
       setFormError(null);
@@ -338,7 +352,12 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
         <Field label="Id del contrato">
           <input value={draft} onChange={(event) => setDraft(event.target.value)} autoComplete="off" className={inputClass} />
         </Field>
-        <button type="submit" className={secondaryButtonClass}>
+        <button
+          type="submit"
+          disabled={!ready}
+          aria-describedby={ready ? undefined : "governance-session"}
+          className={secondaryButtonClass}
+        >
           Consultar tarifas
         </button>
         <FormError message={formError} />
@@ -350,7 +369,10 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           empty={rates.isSuccess && rows.length === 0}
           emptyMessage="Este contrato no tiene tarifas registradas."
         >
-          <ul className="grid gap-2 text-sm" role="status" aria-live="polite">
+          <p role="status">
+            {`Mostrando ${rows.length} ${rows.length === 1 ? "tarifa" : "tarifas"}.`}
+          </p>
+          <ul className="grid gap-2 text-sm">
             {rows.map((item) => (
               <li key={item.id}>
                 {item.rate_per_unit} desde {formatDate(item.effective_date)}
@@ -361,7 +383,7 @@ function RateHistory({ ready, farmId }: { ready: boolean; farmId: string }) {
           {rates.hasNextPage ? (
             <button
               type="button"
-              disabled={rates.isFetchingNextPage}
+              disabled={!ready || rates.isFetching}
               onClick={() => void rates.fetchNextPage()}
               className={secondaryButtonClass}
             >
