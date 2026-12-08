@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { TASK_STATUSES } from "../src/lib/api/intelligence";
-import { isUuid } from "../src/lib/api/inventory";
-import { requireChoice, requireDate, requireUuid } from "../src/lib/fields";
+import { isUuid, requireChoice, requireDate, requireUuid } from "../src/lib/fields";
 import { readAccountCreate, readTransferCreate } from "../src/lib/finance-form";
 import { readRuleUpsert, readTaskCreate } from "../src/lib/intelligence-form";
 import { previewAllocation, readCatalogCreate } from "../src/lib/operations-form";

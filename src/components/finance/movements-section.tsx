@@ -10,7 +10,7 @@ import {
   secondaryButtonClass,
 } from "@/components/api-state";
 import { nextOffset, PagedResult } from "@/components/paged-result";
-import { isUuid } from "@/lib/api/inventory";
+import { isUuid } from "@/lib/fields";
 import { DIRECTION_LABELS, FINANCE_PAGE_SIZE, readMovements } from "@/lib/api/finance";
 import { formatDate, formatWhen } from "@/lib/format";
 import { slowReadOptions } from "@/providers/query-provider";

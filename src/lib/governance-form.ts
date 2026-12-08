@@ -1,8 +1,8 @@
+import { requireChoice, requireText, requireUuid } from "@/lib/fields";
 import {
   APPROVAL_MODULES,
   CONTRACT_TYPES,
   ROLE_CODES,
-  isUuid,
   type ApprovalMatrixBody,
   type ContractCreateBody,
   type FarmCreateBody,
@@ -144,19 +144,6 @@ export function readEntityId(value: string): string | undefined {
   return trimmed;
 }
 
-function requireText(value: string, emptyMessage: string, max: number): string {
-  const trimmed = value.trim();
-  if (!trimmed) throw new Error(emptyMessage);
-  if (trimmed.length > max) throw new Error("El texto es demasiado largo");
-  return trimmed;
-}
-
-export function requireUuid(value: string, label: string): string {
-  const trimmed = value.trim();
-  if (!isUuid(trimmed)) throw new Error(`${label} debe ser un UUID`);
-  return trimmed.toLowerCase();
-}
-
 function requireAmount(value: string, scale: number, label: string, allowZero: boolean): string {
   const trimmed = value.trim();
   if (!AMOUNT.test(trimmed)) throw new Error(`${label} debe ser un número`);
@@ -198,9 +185,4 @@ function requirePermission(value: string): string {
     throw new Error("El permiso no tiene el formato del contrato");
   }
   return trimmed;
-}
-
-function requireChoice<T extends string>(value: string, allowed: readonly T[], message: string): T {
-  if ((allowed as readonly string[]).includes(value)) return value as T;
-  throw new Error(message);
 }

@@ -1,6 +1,9 @@
-import { isUuid } from "@/lib/api/inventory";
-
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isUuid(value: string): boolean {
+  return UUID_TEXT.test(value.trim());
+}
 
 export function requireText(value: string, emptyMessage: string, max: number): string {
   const trimmed = value.trim();

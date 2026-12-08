@@ -44,12 +44,6 @@ export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   PAID: "Pagada",
 };
 
-const UUID_TEXT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID_TEXT.test(value.trim());
-}
-
 export type Category = {
   id: string;
   organization_id: string;

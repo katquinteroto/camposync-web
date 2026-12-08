@@ -14,7 +14,7 @@ import {
 } from "@/components/api-state";
 import { nextOffset, PagedResult } from "@/components/paged-result";
 import { useWrite } from "@/components/use-write";
-import { isUuid } from "@/lib/api/inventory";
+import { isUuid } from "@/lib/fields";
 import {
   ANIMAL_SEXES,
   LEAVING_STATUSES,

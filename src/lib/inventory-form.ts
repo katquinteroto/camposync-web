@@ -1,6 +1,6 @@
+import { requireText, requireUuid } from "@/lib/fields";
 import {
   UNITS,
-  isUuid,
   type InvoiceCreateBody,
   type InvoiceItemBody,
   type OutflowCreateBody,
@@ -159,19 +159,6 @@ function readOutflowLine(input: OutflowLineInput): OutflowLineBody {
     product_id: requireUuid(input.productId, "El insumo"),
     quantity: requireAmount(input.quantity, 4, "La cantidad", false),
   };
-}
-
-function requireText(value: string, emptyMessage: string, max: number): string {
-  const trimmed = value.trim();
-  if (!trimmed) throw new Error(emptyMessage);
-  if (trimmed.length > max) throw new Error("El texto es demasiado largo");
-  return trimmed;
-}
-
-function requireUuid(value: string, label: string): string {
-  const trimmed = value.trim();
-  if (!isUuid(trimmed)) throw new Error(`${label} debe ser un UUID`);
-  return trimmed.toLowerCase();
 }
 
 function requireUnit(value: string): UnitOfMeasure {

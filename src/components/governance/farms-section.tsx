@@ -14,7 +14,8 @@ import {
   secondaryButtonClass,
 } from "@/components/api-state";
 import { useWrite } from "@/components/use-write";
-import { createFarm, isUuid, readFarm } from "@/lib/api/governance";
+import { createFarm, readFarm } from "@/lib/api/governance";
+import { isUuid } from "@/lib/fields";
 import { formatWhen } from "@/lib/format";
 import { readFarmCreate, type FarmCreateInput } from "@/lib/governance-form";
 
